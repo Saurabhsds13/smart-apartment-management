@@ -2,11 +2,15 @@ package com.societix.identity.internal;
 
 import com.societix.identity.api.MembershipRole;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * Spring Data JPA repository for {@link UserSocietyMembership} (task 9.1).
@@ -53,4 +57,37 @@ public interface UserSocietyMembershipRepository
      */
     Optional<UserSocietyMembership> findByUserIdAndSocietyIdAndRole(
             UUID userId, UUID societyId, MembershipRole role);
+
+    /** Whether an active account holds an active membership (any role) in the society (task 16.1). */
+    @Query("select (count(m) > 0) from UserSocietyMembership m, User u "
+            + "where u.id = m.userId and m.societyId = :societyId and m.userId = :userId "
+            + "and m.status = :membershipStatus and u.status = :userStatus")
+    boolean existsActiveMember(@Param("societyId") UUID societyId,
+                               @Param("userId") UUID userId,
+                               @Param("membershipStatus") MembershipStatus membershipStatus,
+                               @Param("userStatus") UserStatus userStatus);
+
+    /** Whether an active account holds an active membership with {@code role} in the society (task 20.1). */
+    @Query("select (count(m) > 0) from UserSocietyMembership m, User u "
+            + "where u.id = m.userId and m.societyId = :societyId and m.userId = :userId "
+            + "and m.role = :role and m.status = :membershipStatus and u.status = :userStatus")
+    boolean existsActiveMemberWithRole(@Param("societyId") UUID societyId,
+                                       @Param("userId") UUID userId,
+                                       @Param("role") MembershipRole role,
+                                       @Param("membershipStatus") MembershipStatus membershipStatus,
+                                       @Param("userStatus") UserStatus userStatus);
+
+    /** Users among {@code userIds} that hold or held any membership in the society (task 16.1). */
+    @Query("select u from User u where u.id in :userIds and exists ("
+            + "select 1 from UserSocietyMembership m where m.userId = u.id and m.societyId = :societyId)")
+    List<User> findMemberUsers(@Param("societyId") UUID societyId, @Param("userIds") Collection<UUID> userIds);
+
+    /** Active members whose lower-cased name or email matches the LIKE pattern (task 16.1). */
+    @Query("select distinct u.id from UserSocietyMembership m, User u "
+            + "where u.id = m.userId and m.societyId = :societyId and m.status = :status "
+            + "and (lower(u.fullName) like :pattern escape '\\' or lower(u.email) like :pattern escape '\\')")
+    List<UUID> searchActiveMemberIds(@Param("societyId") UUID societyId,
+                                     @Param("pattern") String pattern,
+                                     @Param("status") MembershipStatus status,
+                                     Pageable pageable);
 }

@@ -18,39 +18,6 @@ spring:
   main:
     banner-mode: "off"
 
-# ---------------------------------------------------------------------------
-# Server / HTTP (Spring Security server-side sessions — design ADR-3; Req 2.1, 17.8, 17.9).
-#
-# Session-cookie hardening (base, profile-independent):
-#   - http-only:  true  -> the session cookie is never readable by JavaScript, so an XSS flaw
-#                          cannot exfiltrate the session (ADR-3). The CSRF token cookie
-#                          (XSRF-TOKEN) is intentionally NOT HttpOnly and is configured in code
-#                          (SecurityConfig) so the SPA can read and echo it.
-#   - same-site:  Lax   -> blocks the cookie on cross-site sub-requests (CSRF defence-in-depth)
-#                          while still allowing it on top-level navigations, which is the right
-#                          balance for a same-origin SPA the user navigates to directly. (Strict
-#                          would break returning to the app via an external link; Lax is the
-#                          design's stated default with Strict "where feasible".)
-#   - secure:           -> left unset at the base so local/test over plain HTTP still works; the
-#                          prod profile pins it to `true` so the cookie is only ever sent over TLS.
-#
-# forward-headers-strategy=framework makes Spring honour X-Forwarded-Proto/Host/For from the
-# TLS-terminating reverse proxy (design "Deployment Architecture"), so the prod channel-security
-# check (requiresSecure) and absolute-URL generation see the real client scheme.
-server:
-  forward-headers-strategy: framework
-  servlet:
-    session:
-      # Baseline idle timeout = the most conservative role timeout (30 min, admin/finance).
-      # Resident roles get the longer 60-min idle window and the 12h absolute cap is enforced
-      # per-request by SessionLifecyclePolicy/Filter (Req 2.10-2.12), since the servlet
-      # container supports only a single global idle timeout.
-      timeout: 30m
-      cookie:
-        name: SOCIETIXSESSION
-        http-only: true
-        same-site: lax
-
   jpa:
     open-in-view: false
     hibernate:
@@ -81,6 +48,85 @@ server:
     # No pre-existing non-empty schema is expected in dev/CI/prod; V1 is the true baseline,
     # so we do NOT auto-baseline. (Set baseline-on-migrate only for adopting a legacy DB.)
     baseline-on-migrate: false
+
+# ---------------------------------------------------------------------------
+# Server / HTTP (Spring Security server-side sessions — design ADR-3; Req 2.1, 17.8, 17.9).
+#
+# Session-cookie hardening (base, profile-independent):
+#   - http-only:  true  -> the session cookie is never readable by JavaScript, so an XSS flaw
+#                          cannot exfiltrate the session (ADR-3). The CSRF token cookie
+#                          (XSRF-TOKEN) is intentionally NOT HttpOnly and is configured in code
+#                          (SecurityConfig) so the SPA can read and echo it.
+#   - same-site:  Lax   -> blocks the cookie on cross-site sub-requests (CSRF defence-in-depth)
+#                          while still allowing it on top-level navigations, which is the right
+#                          balance for a same-origin SPA the user navigates to directly. (Strict
+#                          would break returning to the app via an external link; Lax is the
+#                          design's stated default with Strict "where feasible".)
+#   - secure:           -> left unset at the base so local/test over plain HTTP still works; the
+#                          prod profile pins it to `true` so the cookie is only ever sent over TLS.
+#
+# forward-headers-strategy=framework makes Spring honour X-Forwarded-Proto/Host/For from the
+# TLS-terminating reverse proxy (design "Deployment Architecture"), so the prod channel-security
+# check (requiresSecure) and absolute-URL generation see the real client scheme.
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      # Container idle timeout = the LONGEST role window (60 min, residents, Req 2.11). The
+      # stricter 30-min window for privileged roles (Req 2.10) and the 12h absolute cap
+      # (Req 2.12) are enforced per request by SessionLifecycleFilter. If this were 30m the
+      # container would expire resident sessions before their 60-minute window.
+      timeout: 60m
+      cookie:
+        name: SOCIETIXSESSION
+        http-only: true
+        same-site: lax
+
+# ---------------------------------------------------------------------------
+# Societix application settings.
+#   mfa.encryption-key        - AES key (Base64) for TOTP secrets at rest; REQUIRED, from env
+#                               (Req 17.5, 24.6). SecretEncryptor fails startup if absent.
+#   security.mfa-enforcement-enabled - enforce MFA for privileged roles (Req 24.1/24.2).
+#                               Always true in prod; the local profile relaxes it for UI review.
+#   mail.from                 - sender address for account emails (A4).
+# ---------------------------------------------------------------------------
+societix:
+  mfa:
+    encryption-key: ${SOCIETIX_MFA_ENCRYPTION_KEY:}
+  security:
+    mfa-enforcement-enabled: ${SOCIETIX_MFA_ENFORCEMENT_ENABLED:true}
+    # ---------------------------------------------------------------------
+    # Request-rate limiting on sensitive auth endpoints (Req 17.4; design.md
+    # "Rate limiting"). Enforced by RateLimitFilter for /api/v1/auth/** only.
+    #   ip-max-requests    - per client-IP requests allowed per window across the
+    #                        auth surface (stops one host hammering auth).
+    #   email-max-requests - ADDITIONAL per-submitted-email limit on login and
+    #                        password-reset/request (stops one account being hammered
+    #                        from many IPs).
+    #   window-seconds     - the rolling fixed window length.
+    #   trust-forwarded-for- derive the client IP from X-Forwarded-For (true behind the
+    #                        TLS-terminating reverse proxy; see forward-headers-strategy).
+    # A non-positive max disables that specific limit. Base defaults are generous so
+    # ordinary traffic is never throttled; prod tightens them below.
+    # ---------------------------------------------------------------------
+    rate-limit:
+      ip-max-requests: ${SOCIETIX_RATE_LIMIT_IP_MAX:600}
+      email-max-requests: ${SOCIETIX_RATE_LIMIT_EMAIL_MAX:50}
+      window-seconds: ${SOCIETIX_RATE_LIMIT_WINDOW_SECONDS:60}
+      trust-forwarded-for: ${SOCIETIX_RATE_LIMIT_TRUST_FORWARDED_FOR:true}
+  mail:
+    from: ${SOCIETIX_MAIL_FROM:no-reply@societix.app}
+  # ---------------------------------------------------------------------
+  # Data retention jobs (Req 1.10, 18.4, 25.5, BR14; task 35.1). Category-specific
+  # retention windows are configured in the retention_policies table (seeded with the
+  # RD4 approved defaults by V23); these keys govern only the scheduled runner.
+  #   scheduled-enabled - run the retention sweep on a schedule (default on; the test
+  #                       profile turns it OFF so the suite starts no scheduler thread).
+  #   cron              - when the daily sweep fires (server time); default 03:30.
+  # ---------------------------------------------------------------------
+  retention:
+    scheduled-enabled: ${SOCIETIX_RETENTION_SCHEDULED_ENABLED:true}
+    cron: ${SOCIETIX_RETENTION_CRON:0 30 3 * * *}
 
 # springdoc / Swagger UI defaults; full gating by role/profile is handled in a later task.
 springdoc:
@@ -192,6 +238,22 @@ spring:
     enabled: true
     # `clean` is a destructive operation; disabled so an accidental clean cannot wipe a dev DB.
     clean-disabled: true
+    # Flyway needs DDL rights; the runtime role (societix_app) has DML only (infra/db-init).
+    # Migrations therefore run as the schema owner, the app serves traffic as the runtime role.
+    user: ${SOCIETIX_FLYWAY_USERNAME:postgres}
+    password: ${SOCIETIX_FLYWAY_PASSWORD:postgres}
+    # db/devdata holds DEVELOPMENT-ONLY demo data (never on the prod classpath location list).
+    locations: classpath:db/migration,classpath:db/devdata
+  mail:
+    # MailHog captures outbound email locally (Req A4); UI on http://localhost:8025.
+    host: ${SOCIETIX_MAIL_HOST:localhost}
+    port: ${SOCIETIX_MAIL_PORT:1025}
+
+societix:
+  security:
+    # Relaxed ONLY for local UI review so the demo admin can sign in without an authenticator
+    # app. Set SOCIETIX_MFA_ENFORCEMENT_ENABLED=true locally to exercise the MFA flow.
+    mfa-enforcement-enabled: ${SOCIETIX_MFA_ENFORCEMENT_ENABLED:false}
 
 logging:
   level:
@@ -222,6 +284,11 @@ spring:
     # verify the scripts apply cleanly.
     enabled: false
 
+societix:
+  retention:
+    # The suite drives RetentionService directly; never start a scheduler thread in tests.
+    scheduled-enabled: false
+
 logging:
   level:
     com.societix: DEBUG
@@ -250,6 +317,17 @@ spring:
     # so a production schema can never be dropped by an accidental or malicious clean call.
     clean-disabled: true
     validate-on-migrate: true
+    # Migrations run as the migration/owner role, never the runtime role (infra/README.md).
+    user: ${SOCIETIX_FLYWAY_USERNAME}
+    password: ${SOCIETIX_FLYWAY_PASSWORD}
+  mail:
+    host: ${SOCIETIX_MAIL_HOST}
+    port: ${SOCIETIX_MAIL_PORT:587}
+    username: ${SOCIETIX_MAIL_USERNAME:}
+    password: ${SOCIETIX_MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SOCIETIX_MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SOCIETIX_MAIL_SMTP_STARTTLS:true}
 
   # Prod session cookie: only ever sent over TLS (the reverse proxy terminates HTTPS and the
   # app rejects plain HTTP at the edge — see SecurityConfig requiresSecure + Req 17.9).
@@ -257,6 +335,16 @@ spring:
     session:
       cookie:
         secure: true
+
+societix:
+  security:
+    # Tighter auth rate limits in prod (still overridable by env). The generous base defaults
+    # suit local/dev; production caps bursts harder (Req 17.4).
+    rate-limit:
+      ip-max-requests: ${SOCIETIX_RATE_LIMIT_IP_MAX:120}
+      email-max-requests: ${SOCIETIX_RATE_LIMIT_EMAIL_MAX:10}
+      window-seconds: ${SOCIETIX_RATE_LIMIT_WINDOW_SECONDS:60}
+      trust-forwarded-for: ${SOCIETIX_RATE_LIMIT_TRUST_FORWARDED_FOR:true}
 
 # Prod actuator exposure, now gated by Spring Security (task 10.1 enforces what task 2.3 promised):
 #   - the Prometheus scrape + metrics endpoints are RE-ENABLED over HTTP but are no longer public;

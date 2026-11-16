@@ -12,12 +12,12 @@ test('app loads with title and core landmarks', async ({ page }) => {
 
   await expect(page).toHaveTitle(/Societix/i);
 
-  // Landmark regions rendered by the AppShell.
+  // Landmark regions rendered by the shell / auth layout.
   await expect(page.getByRole('banner')).toBeVisible();
   await expect(page.getByRole('main')).toBeVisible();
 
-  // The overview heading is the first content a signed-out visitor sees.
-  await expect(page.getByRole('heading', { name: /overview/i })).toBeVisible();
+  // A signed-out visitor lands on the sign-in screen.
+  await expect(page.getByRole('heading', { name: /sign in/i })).toBeVisible();
 });
 
 test('provides a working skip-to-content link for keyboard users', async ({ page }) => {

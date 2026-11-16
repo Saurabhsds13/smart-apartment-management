@@ -115,7 +115,10 @@ function ariaProps(ctx: FieldContextValue): {
   'aria-describedby': string | undefined;
   'aria-errormessage': string | undefined;
 } {
-  const describedBy = ctx.hasDescription && !ctx.hasError ? ctx.descriptionId : undefined;
+  // The error is also referenced from aria-describedby because aria-errormessage
+  // support in screen readers is still inconsistent; this guarantees the message
+  // is announced with the control.
+  const describedBy = ctx.hasError ? ctx.errorId : ctx.hasDescription ? ctx.descriptionId : undefined;
   return {
     id: ctx.controlId,
     required: ctx.required,

@@ -7,7 +7,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -49,8 +48,7 @@ public class Society {
      * after insert rather than assigning it in Java.
      */
     @Id
-    @GeneratedValue
-    @Column(name = "id", nullable = false, updatable = false, insertable = false)
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     /** Display name of the society; NOT NULL and non-blank (DB CHECK {@code ck_societies_name_not_blank}). */
@@ -89,6 +87,7 @@ public class Society {
      * @param name the society's display name (must be non-blank)
      */
     public Society(String name) {
+        this.id = com.societix.common.api.Uuids.v7();
         this.name = name;
         this.status = SocietyStatus.active;
     }

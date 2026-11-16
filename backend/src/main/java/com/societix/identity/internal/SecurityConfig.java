@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -74,7 +73,11 @@ public class SecurityConfig {
         // Authentication entry points: a client must be able to log in and obtain a CSRF token
         // before it holds a session. (The login endpoint itself is wired in task 10.2/10.3.)
         "/api/v1/auth/login",
-        "/api/v1/auth/csrf"
+        "/api/v1/auth/csrf",
+        // Account recovery works without a session; both are enumeration-safe (Req 2.5, 2.14).
+        "/api/v1/auth/password-reset/request",
+        "/api/v1/auth/password-reset/complete",
+        "/api/v1/auth/email-verification/confirm"
     };
 
     /**
@@ -168,7 +171,16 @@ public class SecurityConfig {
                 // dedicated login endpoint wired in task 10.2/10.3.
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
-                .logout(Customizer.withDefaults());
+                // JSON logout for the SPA: POST /api/v1/auth/logout (CSRF-protected) invalidates
+                // the server-side session and answers 204 instead of redirecting (Req 2.15).
+                .logout(logout -> logout
+                        .logoutUrl("/api/v1/auth/logout")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("SOCIETIXSESSION")
+                        .logoutSuccessHandler(
+                                new org.springframework.security.web.authentication.logout
+                                        .HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)));
 
         if (prod) {
             // Req 17.9: reject requests that did not arrive over an encrypted transport. TLS is

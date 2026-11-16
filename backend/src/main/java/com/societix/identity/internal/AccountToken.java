@@ -7,7 +7,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -26,8 +25,7 @@ import jakarta.persistence.Table;
 public class AccountToken {
 
     @Id
-    @GeneratedValue
-    @Column(name = "id", nullable = false, updatable = false, insertable = false)
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @Column(name = "user_id", nullable = false)
@@ -56,6 +54,7 @@ public class AccountToken {
     }
 
     public AccountToken(UUID userId, AccountTokenType type, String tokenHash, OffsetDateTime expiresAt) {
+        this.id = com.societix.common.api.Uuids.v7();
         this.userId = userId;
         this.type = type;
         this.tokenHash = tokenHash;

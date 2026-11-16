@@ -5,7 +5,6 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -18,8 +17,7 @@ import jakarta.persistence.Table;
 public class MfaRecoveryCode {
 
     @Id
-    @GeneratedValue
-    @Column(name = "id", nullable = false, updatable = false, insertable = false)
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @Column(name = "credential_id", nullable = false)
@@ -38,6 +36,7 @@ public class MfaRecoveryCode {
     }
 
     public MfaRecoveryCode(UUID credentialId, String codeHash) {
+        this.id = com.societix.common.api.Uuids.v7();
         this.credentialId = credentialId;
         this.codeHash = codeHash;
     }

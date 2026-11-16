@@ -45,6 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
     queryFn: ({ signal }) => fetchSession(signal),
     // The session is foundational; keep it fresh-ish but avoid refetch storms.
     staleTime: 60_000,
+    // One quick retry: a failed session check falls back to the sign-in screen.
+    retry: 1,
   });
 
   const value = useMemo<AuthContextValue>(() => {

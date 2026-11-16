@@ -5,6 +5,8 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
+import com.societix.tenancy.api.TenantPrincipal;
+
 /**
  * Default {@link TenantResolver} used until the authentication wiring (task 10.1) and the
  * role/membership model (task 12.x) supply a principal that carries the actor's owning Society.
@@ -64,6 +66,14 @@ class DefaultTenantResolver implements TenantResolver {
      * @return the resolved tenant scope, or {@link Optional#empty()} if no Society can yet be derived
      */
     protected Optional<AuthenticatedTenant> resolveAuthenticated(Authentication authentication) {
+        // The session principal set at sign-in implements TenantPrincipal; its values were derived
+        // server-side from the user's verified memberships, never from the request (Req 1.2, BR1).
+        if (authentication.getPrincipal() instanceof TenantPrincipal principal) {
+            if (principal.isPlatformAdmin()) {
+                return Optional.of(AuthenticatedTenant.platformAdmin());
+            }
+            return principal.owningSocietyId().map(AuthenticatedTenant::ofSociety);
+        }
         return Optional.empty();
     }
 }

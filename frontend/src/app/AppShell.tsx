@@ -1,9 +1,12 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, useLocation } from 'react-router-dom';
-import { cn } from '@/lib';
+import { cn, logout, ROLE_LABELS } from '@/lib';
+import { SESSION_QUERY_KEY } from './auth-context';
 import { SkeletonText } from '@/components/ui';
 import { useAuth, usePermissions } from '@/hooks';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { PRIMARY_NAV, filterNavByPermissions } from './navigation';
 
 /**
@@ -44,7 +47,13 @@ export function AppShell({ children }: { children: ReactNode }): JSX.Element {
     }
   }, [location.pathname]);
 
-  const navItems = filterNavByPermissions(PRIMARY_NAV, hasAny, hasAll);
+  const navItems = filterNavByPermissions(
+    PRIMARY_NAV,
+    hasAny,
+    hasAll,
+    Boolean(session?.society),
+    Boolean(session?.platformAdmin),
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-surface-muted)]">
@@ -129,16 +138,42 @@ export function AppShell({ children }: { children: ReactNode }): JSX.Element {
  */
 function HeaderActions(): JSX.Element | null {
   const { isAuthenticated, session } = useAuth();
+  const queryClient = useQueryClient();
+  const [signingOut, setSigningOut] = useState(false);
 
-  if (!isAuthenticated) {
-    return (
-      <span className="text-sm text-[var(--color-navy-200)]">Not signed in</span>
-    );
+  if (!isAuthenticated || !session) {
+    return null;
   }
+
+  const primaryRole = session.roles[0];
+  const onSignOut = async (): Promise<void> => {
+    setSigningOut(true);
+    try {
+      await logout();
+    } finally {
+      // Drop every cached query: data belongs to this session's society only.
+      queryClient.clear();
+      queryClient.setQueryData(SESSION_QUERY_KEY, null);
+      setSigningOut(false);
+    }
+  };
 
   return (
     <div className="flex items-center gap-3">
-      <span className="text-sm text-[var(--color-navy-100)]">{session?.user.displayName}</span>
+      {/* Notifications belong to society members; platform-scope actors have none. */}
+      {session.society && <NotificationBell />}
+      <span className="hidden flex-col text-right leading-tight sm:flex">
+        <span className="text-sm text-[var(--color-on-foundation)]">{session.user.displayName}</span>
+        {primaryRole && <span className="text-xs text-[var(--color-navy-200)]">{ROLE_LABELS[primaryRole]}</span>}
+      </span>
+      <button
+        type="button"
+        onClick={() => void onSignOut()}
+        disabled={signingOut}
+        className="rounded-md border border-[var(--color-navy-500)] px-3 py-1.5 text-sm text-[var(--color-on-foundation)] transition-colors hover:bg-[var(--color-navy-700)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-teal-300)] disabled:opacity-60"
+      >
+        {signingOut ? 'Signing out…' : 'Sign out'}
+      </button>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.societix.common.internal.CorrelationIdFilter;
+import com.societix.common.internal.RateLimitFilter;
 import com.societix.identity.internal.SecurityConfig;
 import com.societix.identity.internal.SessionLifecycleFilter;
 import com.societix.tenancy.internal.TenantContextFilter;
@@ -34,7 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
         excludeFilters = {
             @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = TenantContextFilter.class),
             @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = SessionLifecycleFilter.class),
-            @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = CorrelationIdFilter.class)
+            @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = CorrelationIdFilter.class),
+            @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = RateLimitFilter.class)
         })
 @Import(SecurityConfig.class)
 @ActiveProfiles("prod")

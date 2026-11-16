@@ -64,6 +64,11 @@ services:
       SOCIETIX_DB_URL: ${SOCIETIX_DB_URL:-jdbc:postgresql://postgres:5432/societix}
       SOCIETIX_DB_USERNAME: ${SOCIETIX_DB_USERNAME:-societix_app}
       SOCIETIX_DB_PASSWORD: ${SOCIETIX_DB_PASSWORD:-societix_app}
+      # Flyway runs as the schema owner (DDL); the runtime role above has DML only.
+      SOCIETIX_FLYWAY_USERNAME: ${POSTGRES_SUPERUSER:-postgres}
+      SOCIETIX_FLYWAY_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres}
+      # MFA enforcement for privileged roles; relaxed by default in the local profile only.
+      SOCIETIX_MFA_ENFORCEMENT_ENABLED: ${SOCIETIX_MFA_ENFORCEMENT_ENABLED:-false}
       # Outbound email is captured by MailHog in local dev (Req A4).
       SOCIETIX_MAIL_HOST: ${SOCIETIX_MAIL_HOST:-mailhog}
       SOCIETIX_MAIL_PORT: ${SOCIETIX_MAIL_PORT:-1025}

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.societix.tenancy.api.TenantContext;
 import com.societix.tenancy.api.TenantContextUnresolvedException;
+import com.societix.tenancy.api.TenantDataScope;
 import com.societix.tenancy.api.TenantOwnedEntity;
 import com.societix.tenancy.api.TenantScope;
 
@@ -52,7 +53,7 @@ import jakarta.persistence.EntityManager;
  * and means neither is enabled without the other (Req 1.5, 1.10).
  */
 @Component
-public class SocietyFilterActivator {
+public class SocietyFilterActivator implements TenantDataScope {
 
     private final TenantContext tenantContext;
     private final EntityManager entityManager;
@@ -81,6 +82,7 @@ public class SocietyFilterActivator {
      * @throws TenantContextUnresolvedException if no owning Society is resolved for the request; the
      *     caller must treat this as an abort yielding zero tenant-owned rows (Req 1.6)
      */
+    @Override
     public void activate() {
         activate(entityManager.unwrap(Session.class));
     }

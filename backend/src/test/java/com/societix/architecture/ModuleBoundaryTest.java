@@ -66,6 +66,7 @@ class ModuleBoundaryTest {
             "facilitybooking",
             "platformadmin",
             "reporting",
+            "retention",
             "common");
 
     /**
@@ -178,6 +179,11 @@ class ModuleBoundaryTest {
         return pkg.equals(prefix) || pkg.startsWith(prefix + ".");
     }
 
+    /** A concrete Societix class (not an annotation type, not a framework class). */
+    private static boolean isApplicationClass(JavaClass clazz) {
+        return !clazz.isAnnotation() && clazz.getPackageName().startsWith(ROOT + ".");
+    }
+
     private static boolean isController(JavaClass clazz) {
         return clazz.isAnnotatedWith(REST_CONTROLLER) || clazz.isAnnotatedWith(CONTROLLER);
     }
@@ -195,7 +201,9 @@ class ModuleBoundaryTest {
     private static DescribedPredicate<JavaClass> isControllerInOtherModule(String module) {
         return DescribedPredicate.describe(
                 "controllers in a module other than %s".formatted(module),
-                clazz -> !inModule(clazz, module) && isController(clazz));
+                // Only application classes count: Spring's own @RestController annotation type is
+                // meta-annotated with @Controller and must not be mistaken for another module's controller.
+                clazz -> isApplicationClass(clazz) && !inModule(clazz, module) && isController(clazz));
     }
 
     private static DescribedPredicate<JavaClass> isEntityInModule(String module) {
@@ -207,6 +215,6 @@ class ModuleBoundaryTest {
     private static DescribedPredicate<JavaClass> isEntityInOtherModule(String module) {
         return DescribedPredicate.describe(
                 "JPA entities in a module other than %s".formatted(module),
-                clazz -> !inModule(clazz, module) && isEntity(clazz));
+                clazz -> isApplicationClass(clazz) && !inModule(clazz, module) && isEntity(clazz));
     }
 }
