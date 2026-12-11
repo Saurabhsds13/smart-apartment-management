@@ -32,6 +32,9 @@ import com.societix.authorization.internal.AuthorizationServiceImpl;
 import com.societix.identity.api.MembershipRole;
 import com.societix.identity.api.SocietyMemberDirectory;
 import com.societix.identity.api.SocietyMemberDirectory.MemberSummary;
+import com.societix.common.api.NotFoundException;
+import com.societix.filestorage.api.FileService;
+import com.societix.filestorage.api.FileView;
 import com.societix.maintenance.api.MaintenanceStatus;
 import com.societix.notification.api.NotificationService;
 import com.societix.resident.api.FlatAssociationCheck;
@@ -60,6 +63,11 @@ final class MaintenanceFixture {
     final AuditService audit = mock(AuditService.class);
     final NotificationService notifications = mock(NotificationService.class);
     final MaintenanceRequestRepository repo = mock(MaintenanceRequestRepository.class);
+    final MaintenanceAttachmentRepository attachmentRepo = mock(MaintenanceAttachmentRepository.class);
+    final FileService fileService = mock(FileService.class);
+    /** In-memory attachments and stored files. */
+    final List<MaintenanceAttachment> attachmentStore = new java.util.ArrayList<>();
+    final Map<UUID, FileView> storedFiles = new LinkedHashMap<>();
     final MaintenanceRequestServiceImpl service;
 
     private Actor actor;
@@ -120,8 +128,39 @@ final class MaintenanceFixture {
             return r;
         });
 
+        lenient().when(attachmentRepo.saveAndFlush(any(MaintenanceAttachment.class))).thenAnswer(i -> {
+            attachmentStore.add(i.getArgument(0));
+            return i.getArgument(0);
+        });
+        lenient().when(attachmentRepo.findBySocietyIdAndRequestIdOrderByCreatedAtAscIdAsc(any(), any())).thenAnswer(i ->
+                attachmentStore.stream().filter(a -> a.getRequestId().equals(i.getArgument(1))).toList());
+        lenient().when(attachmentRepo.findBySocietyIdAndRequestIdAndId(any(), any(), any())).thenAnswer(i ->
+                attachmentStore.stream().filter(a -> a.getRequestId().equals(i.getArgument(1))
+                        && a.getId().equals(i.getArgument(2))).findFirst());
+        lenient().when(attachmentRepo.existsBySocietyIdAndRequestIdAndFileId(any(), any(), any())).thenAnswer(i ->
+                attachmentStore.stream().anyMatch(a -> a.getRequestId().equals(i.getArgument(1))
+                        && a.getFileId().equals(i.getArgument(2))));
+        lenient().when(attachmentRepo.countBySocietyIdAndRequestId(any(), any())).thenAnswer(i ->
+                attachmentStore.stream().filter(a -> a.getRequestId().equals(i.getArgument(1))).count());
+        lenient().doAnswer(i -> attachmentStore.remove((MaintenanceAttachment) i.getArgument(0)))
+                .when(attachmentRepo).delete(any(MaintenanceAttachment.class));
+        // Mirrors FileServiceImpl: only the uploader reaches an unattached file.
+        lenient().when(fileService.get(any())).thenAnswer(i -> {
+            FileView f = storedFiles.get((UUID) i.getArgument(0));
+            if (f == null || !f.uploadedByUserId().equals(actor.userId())) {
+                throw new NotFoundException("The requested resource was not found.");
+            }
+            return f;
+        });
+        lenient().when(fileService.getAttached(any())).thenAnswer(i -> storedFiles.get((UUID) i.getArgument(0)));
+        lenient().doAnswer(i -> {
+            FileView f = storedFiles.get((UUID) i.getArgument(0));
+            storedFiles.put(f.id(), new FileView(f.id(), f.originalName(), f.contentType(), f.sizeBytes(),
+                    true, f.uploadedByUserId(), f.createdAt()));
+            return null;
+        }).when(fileService).markAttached(any());
         Clock clock = Clock.fixed(Instant.parse("2025-01-15T10:00:00Z"), ZoneOffset.UTC);
-        service = new MaintenanceRequestServiceImpl(repo, properties, associations, members, notifications,
+        service = new MaintenanceRequestServiceImpl(repo, attachmentRepo, fileService, properties, associations, members, notifications,
                 scope, tenant, current, new AuthorizationServiceImpl(), audit, new ObjectMapper(), clock);
     }
 
@@ -143,6 +182,14 @@ final class MaintenanceFixture {
         this.actor = new Actor(userId, Set.of(role), Optional.of(society), Set.of(), false);
         member(society, userId, role);
         return this;
+    }
+
+    /** An unattached file uploaded by {@code uploader}. */
+    UUID fileBy(UUID uploader) {
+        UUID id = UUID.randomUUID();
+        storedFiles.put(id, new FileView(id, "photo.png", "image/png", 1234, false, uploader,
+                java.time.OffsetDateTime.parse("2025-01-15T09:00:00Z")));
+        return id;
     }
 
     UUID actorId() {

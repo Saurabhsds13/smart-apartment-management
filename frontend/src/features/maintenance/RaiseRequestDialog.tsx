@@ -3,8 +3,16 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Alert, Button, Dialog, DialogContent, DialogFooter, FormField, Select, Textarea, useToast } from '@/components/ui';
 import { cn, describeApiError, serverFieldErrors, zodResolver } from '@/lib';
+import { FileUpload } from '@/components/FileUpload';
+import type { UploadedFile } from '@/features/files/api';
 import { BuildingField, FlatField } from '@/features/announcements/PublishAnnouncementDialog';
-import { type MaintenanceRequest, type MaintenanceRequestInput, useRaiseMaintenanceRequest } from './api';
+import {
+  MAX_ATTACHMENTS,
+  type MaintenanceRequest,
+  type MaintenanceRequestInput,
+  addMaintenanceAttachment,
+  useRaiseMaintenanceRequest,
+} from './api';
 
 export const DESCRIPTION_MAX = 2000;
 
@@ -67,6 +75,8 @@ export function RaiseRequestDialog({
   const { toast } = useToast();
   const raise = useRaiseMaintenanceRequest();
   const [fieldErrorShown, setFieldErrorShown] = useState(false);
+  const [files, setFiles] = useState<UploadedFile[]>([]);
+  const [uploadKey, setUploadKey] = useState(0);
   const {
     register,
     handleSubmit,
@@ -86,6 +96,7 @@ export function RaiseRequestDialog({
       reset(EMPTY);
       raise.reset();
       setFieldErrorShown(false);
+      setFiles([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -99,9 +110,24 @@ export function RaiseRequestDialog({
     setFieldErrorShown(false);
     try {
       const created = await raise.mutateAsync(toMaintenanceRequestInput(values));
-      toast({ tone: 'success', description: 'Maintenance request raised.' });
+      // Attach after creating; a failure here leaves the request raised and can be retried from its page.
+      let attachFailed = false;
+      let latest = created;
+      for (const f of files) {
+        try {
+          latest = await addMaintenanceAttachment(created.id, f.id);
+        } catch {
+          attachFailed = true;
+          break;
+        }
+      }
+      toast(
+        attachFailed
+          ? { tone: 'danger', description: 'Request raised, but some attachments could not be added. Open the request to add them again.' }
+          : { tone: 'success', description: 'Maintenance request raised.' },
+      );
       onOpenChange(false);
-      onRaised?.(created);
+      onRaised?.(latest);
     } catch (error) {
       const fields = serverFieldErrors(error);
       let shown = false;
@@ -211,6 +237,34 @@ export function RaiseRequestDialog({
           >
             <Textarea rows={6} {...register('description')} />
           </FormField>
+
+          <div className="flex flex-col gap-2">
+            {files.length > 0 && (
+              <ul aria-label="Files to attach" className="flex flex-col gap-1 text-sm">
+                {files.map((f) => (
+                  <li key={f.id} className="flex items-center gap-3">
+                    <span className="min-w-0 flex-1 break-words font-medium">{f.originalName}</span>
+                    <Button variant="ghost" size="sm" onClick={() => setFiles((cur) => cur.filter((x) => x.id !== f.id))}>
+                      Remove
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {files.length < MAX_ATTACHMENTS ? (
+              <FileUpload
+                key={uploadKey}
+                label={'Attach a photo or PDF (optional)'}
+                disabled={raise.isPending}
+                onUploaded={(file) => {
+                  setFiles((cur) => [...cur, file]);
+                  setUploadKey((k) => k + 1);
+                }}
+              />
+            ) : (
+              <p className="text-sm text-[var(--color-text-secondary)]">{`The limit of ${MAX_ATTACHMENTS} attachments is reached.`}</p>
+            )}
+          </div>
 
           <DialogFooter>
             <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={raise.isPending}>

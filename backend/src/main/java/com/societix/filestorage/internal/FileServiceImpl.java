@@ -129,8 +129,23 @@ class FileServiceImpl implements FileService {
 
     @Override
     @Transactional(readOnly = true)
+    public FileView getAttached(UUID fileId) {
+        return toView(requireAttached(fileId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public FileDownloadLink createAttachedDownloadLink(UUID fileId) {
+        return linkFor(requireAttached(fileId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public FileDownloadLink createDownloadLink(UUID fileId) {
-        StoredFile file = requireAccessible(fileId);
+        return linkFor(requireAccessible(fileId));
+    }
+
+    private FileDownloadLink linkFor(StoredFile file) {
         Instant expires = clock.instant().plusSeconds(FileUploadPolicy.MAX_LINK_TTL_SECONDS);
         long expiresEpoch = expires.getEpochSecond();
         String sig = signer.sign(file.getId(), file.getSocietyId(), expiresEpoch);
@@ -143,7 +158,9 @@ class FileServiceImpl implements FileService {
     @Transactional(readOnly = true)
     public FileContent download(UUID fileId, long expiresAtEpochSeconds, String signature) {
         // Authorization and tenant match first: a missing or other-Society file is not-found.
-        StoredFile file = requireAccessible(fileId);
+        // An attached file may be fetched by any member of the Society holding a genuine link: the
+        // owning module only hands out such a link after checking access to its own record.
+        StoredFile file = requireAccessibleOrAttached(fileId);
         long now = clock.instant().getEpochSecond();
         if (expiresAtEpochSeconds <= now
                 || expiresAtEpochSeconds - now > FileUploadPolicy.MAX_LINK_TTL_SECONDS
@@ -168,6 +185,22 @@ class FileServiceImpl implements FileService {
     // ------------------------------------------------------------------ helpers
 
     private StoredFile requireAccessible(UUID fileId) {
+        return load(fileId, false);
+    }
+
+    private StoredFile requireAccessibleOrAttached(UUID fileId) {
+        return load(fileId, true);
+    }
+
+    private StoredFile requireAttached(UUID fileId) {
+        StoredFile file = load(fileId, true);
+        if (!file.isAttached()) {
+            throw new NotFoundException(NOT_FOUND);
+        }
+        return file;
+    }
+
+    private StoredFile load(UUID fileId, boolean allowAttached) {
         tenantDataScope.activate();
         Actor actor = currentActor.require();
         requireSocietyMember(actor);
@@ -180,7 +213,7 @@ class FileServiceImpl implements FileService {
         boolean uploader = file.getUploadedByUserId().equals(actor.userId());
         boolean societyAdmin = actor.roles().stream().anyMatch(role ->
                 PermissionMatrix.scopeFor(role, Permission.SOCIETY_CONFIG_MANAGE) == PermissionScope.SOCIETY);
-        if (!uploader && !societyAdmin) {
+        if (!uploader && !societyAdmin && !(allowAttached && file.isAttached())) {
             throw new NotFoundException(NOT_FOUND);
         }
         return file;

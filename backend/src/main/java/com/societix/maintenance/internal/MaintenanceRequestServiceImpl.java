@@ -38,6 +38,10 @@ import com.societix.common.api.ValidationException;
 import com.societix.identity.api.MembershipRole;
 import com.societix.identity.api.SocietyMemberDirectory;
 import com.societix.identity.api.SocietyMemberDirectory.MemberSummary;
+import com.societix.filestorage.api.FileDownloadLink;
+import com.societix.filestorage.api.FileService;
+import com.societix.filestorage.api.FileView;
+import com.societix.maintenance.api.MaintenanceAttachmentView;
 import com.societix.maintenance.api.MaintenanceRequestService;
 import com.societix.maintenance.api.MaintenanceRequestView;
 import com.societix.maintenance.api.MaintenanceStatus;
@@ -70,6 +74,8 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
     static final String RESOLVED_NOTIFICATION = "MAINTENANCE_REQUEST_RESOLVED";
 
     private final MaintenanceRequestRepository requests;
+    private final MaintenanceAttachmentRepository attachments;
+    private final FileService fileService;
     private final PropertyStructureService properties;
     private final FlatAssociationCheck flatAssociations;
     private final SocietyMemberDirectory members;
@@ -84,6 +90,8 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
 
     MaintenanceRequestServiceImpl(
             MaintenanceRequestRepository requests,
+            MaintenanceAttachmentRepository attachments,
+            FileService fileService,
             PropertyStructureService properties,
             FlatAssociationCheck flatAssociations,
             SocietyMemberDirectory members,
@@ -96,6 +104,8 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
             ObjectMapper objectMapper,
             Clock clock) {
         this.requests = requests;
+        this.attachments = attachments;
+        this.fileService = fileService;
         this.properties = properties;
         this.flatAssociations = flatAssociations;
         this.members = members;
@@ -156,7 +166,7 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
                 societyId, flat == null ? null : flat.id(), actor.userId(), text, OffsetDateTime.now(clock));
         requests.saveAndFlush(r);
         record(actor, societyId, "MAINTENANCE_REQUEST_SUBMITTED", r.getId(), null, summary(r));
-        return toView(r, flat, people(societyId, r));
+        return toView(r, flat, people(societyId, r), List.of());
     }
 
     @Override
@@ -186,14 +196,14 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
             throw new ConflictException("A resolved request cannot be assigned.");
         }
         if (r.getStatus() == MaintenanceStatus.ASSIGNED && assigneeUserId.equals(r.getAssigneeUserId())) {
-            return toView(r, flatOf(r), people(societyId, r)); // already assigned to them
+            return toView(r, flatOf(r), people(societyId, r), attachmentsOf(societyId, r)); // already assigned to them
         }
 
         Map<String, Object> before = summary(r);
         r.assign(assigneeUserId, OffsetDateTime.now(clock));
         save(r);
         record(actor, societyId, "MAINTENANCE_REQUEST_ASSIGNED", r.getId(), before, summary(r));
-        return toView(r, flatOf(r), people(societyId, r));
+        return toView(r, flatOf(r), people(societyId, r), attachmentsOf(societyId, r));
     }
 
     @Override
@@ -229,7 +239,77 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
                     abbreviate(r.getDescription(), 200),
                     Map.of("maintenanceRequestId", r.getId().toString())));
         }
-        return toView(r, flatOf(r), people(societyId, r));
+        return toView(r, flatOf(r), people(societyId, r), attachmentsOf(societyId, r));
+    }
+
+    // ------------------------------------------------------------------ attachments
+
+    @Override
+    @Transactional
+    public MaintenanceRequestView addAttachment(UUID requestId, UUID fileId) {
+        tenantDataScope.activate();
+        Actor actor = currentActor.require();
+        requireViewPermission(actor);
+        UUID societyId = tenantContext.currentSocietyId();
+        MaintenanceRequest r = requireVisible(actor, societyId, requestId);
+
+        if (fileId == null) {
+            throw new ValidationException("fileId", "required", "Choose a file to attach.");
+        }
+        // FileService limits access to the uploader and Society_Admins of the same Society.
+        FileView file;
+        try {
+            file = fileService.get(fileId);
+        } catch (NotFoundException e) {
+            throw new ValidationException("fileId", "not-found", "The file could not be found. Upload it again.");
+        }
+        if (attachments.existsBySocietyIdAndRequestIdAndFileId(societyId, r.getId(), fileId)) {
+            throw new ValidationException("fileId", "duplicate", "This file is already attached.");
+        }
+        if (file.attached()) {
+            throw new ValidationException("fileId", "already-attached", "This file is already in use. Upload it again.");
+        }
+        if (attachments.countBySocietyIdAndRequestId(societyId, r.getId()) >= MAX_ATTACHMENTS) {
+            throw new ValidationException("fileId", "limit-reached",
+                    "A request can have at most " + MAX_ATTACHMENTS + " attachments.");
+        }
+
+        MaintenanceAttachment a = new MaintenanceAttachment(
+                societyId, r.getId(), fileId, actor.userId(), OffsetDateTime.now(clock));
+        attachments.saveAndFlush(a);
+        fileService.markAttached(fileId);
+        record(actor, societyId, "MAINTENANCE_ATTACHMENT_ADDED", r.getId(), null, attachmentSummary(a));
+        return toView(r, flatOf(r), people(societyId, r), attachmentsOf(societyId, r));
+    }
+
+    @Override
+    @Transactional
+    public MaintenanceRequestView removeAttachment(UUID requestId, UUID attachmentId) {
+        tenantDataScope.activate();
+        Actor actor = currentActor.require();
+        requireViewPermission(actor);
+        UUID societyId = tenantContext.currentSocietyId();
+        MaintenanceRequest r = requireVisible(actor, societyId, requestId);
+        MaintenanceAttachment a = requireAttachment(societyId, r, attachmentId);
+        if (!isManager(actor) && !actor.userId().equals(a.getAddedBy())) {
+            throw new AuthorizationException();
+        }
+        attachments.delete(a);
+        attachments.flush();
+        record(actor, societyId, "MAINTENANCE_ATTACHMENT_REMOVED", r.getId(), attachmentSummary(a), null);
+        return toView(r, flatOf(r), people(societyId, r), attachmentsOf(societyId, r));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public FileDownloadLink attachmentDownloadLink(UUID requestId, UUID attachmentId) {
+        tenantDataScope.activate();
+        Actor actor = currentActor.require();
+        requireViewPermission(actor);
+        UUID societyId = tenantContext.currentSocietyId();
+        MaintenanceRequest r = requireVisible(actor, societyId, requestId);
+        MaintenanceAttachment a = requireAttachment(societyId, r, attachmentId);
+        return fileService.createAttachedDownloadLink(a.getFileId());
     }
 
     // ------------------------------------------------------------------ reads
@@ -241,11 +321,8 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
         Actor actor = currentActor.require();
         requireViewPermission(actor);
         UUID societyId = tenantContext.currentSocietyId();
-        MaintenanceRequest r = requireRequest(societyId, requestId);
-        if (!isManager(actor) && !involves(r, actor.userId())) {
-            throw new NotFoundException(NOT_FOUND);
-        }
-        return toView(r, flatOf(r), people(societyId, r));
+        MaintenanceRequest r = requireVisible(actor, societyId, requestId);
+        return toView(r, flatOf(r), people(societyId, r), attachmentsOf(societyId, r));
     }
 
     @Override
@@ -279,7 +356,7 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
             }
         }
         List<MaintenanceRequestView> views = rows.stream()
-                .map(r -> toView(r, r.getFlatId() == null ? null : flats.get(r.getFlatId()), people))
+                .map(r -> toView(r, r.getFlatId() == null ? null : flats.get(r.getFlatId()), people, List.of()))
                 .toList();
         return PageResponse.of(views, result.getNumber(), result.getSize(), result.getTotalElements());
     }
@@ -310,6 +387,41 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
         return userId.equals(r.getRequestedByUserId()) || userId.equals(r.getAssigneeUserId());
     }
 
+    /** A request the actor may view (manager, requester, or assignee); anything else is not-found. */
+    private MaintenanceRequest requireVisible(Actor actor, UUID societyId, UUID requestId) {
+        MaintenanceRequest r = requireRequest(societyId, requestId);
+        if (!isManager(actor) && !involves(r, actor.userId())) {
+            throw new NotFoundException(NOT_FOUND);
+        }
+        return r;
+    }
+
+    private MaintenanceAttachment requireAttachment(UUID societyId, MaintenanceRequest r, UUID attachmentId) {
+        if (attachmentId == null) {
+            throw new NotFoundException(NOT_FOUND);
+        }
+        return attachments.findBySocietyIdAndRequestIdAndId(societyId, r.getId(), attachmentId)
+                .orElseThrow(() -> new NotFoundException(NOT_FOUND));
+    }
+
+    private List<MaintenanceAttachmentView> attachmentsOf(UUID societyId, MaintenanceRequest r) {
+        List<MaintenanceAttachmentView> out = new ArrayList<>();
+        for (MaintenanceAttachment a : attachments.findBySocietyIdAndRequestIdOrderByCreatedAtAscIdAsc(societyId, r.getId())) {
+            FileView f = fileService.getAttached(a.getFileId());
+            out.add(new MaintenanceAttachmentView(
+                    a.getId(), a.getFileId(), f.originalName(), f.contentType(), f.sizeBytes(), a.getAddedBy()));
+        }
+        return out;
+    }
+
+    /** Audit summary for attachments: ids only, never file names. */
+    private static Map<String, Object> attachmentSummary(MaintenanceAttachment a) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("attachmentId", a.getId());
+        m.put("fileId", a.getFileId());
+        return m;
+    }
+
     private MaintenanceRequest requireRequest(UUID societyId, UUID requestId) {
         if (requestId == null) {
             throw new NotFoundException(NOT_FOUND);
@@ -337,7 +449,8 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
         return members.summaries(societyId, ids);
     }
 
-    private static MaintenanceRequestView toView(MaintenanceRequest r, FlatView flat, Map<UUID, MemberSummary> people) {
+    private static MaintenanceRequestView toView(MaintenanceRequest r, FlatView flat, Map<UUID, MemberSummary> people,
+                                                 List<MaintenanceAttachmentView> files) {
         MemberSummary requester = people.get(r.getRequestedByUserId());
         MemberSummary assignee = r.getAssigneeUserId() == null ? null : people.get(r.getAssigneeUserId());
         return new MaintenanceRequestView(
@@ -355,7 +468,8 @@ class MaintenanceRequestServiceImpl implements MaintenanceRequestService {
                 r.getCreatedAt(),
                 r.getStatusUpdatedAt(),
                 r.getResolvedAt(),
-                r.getVersion());
+                r.getVersion(),
+                files);
     }
 
     private static String abbreviate(String s, int max) {

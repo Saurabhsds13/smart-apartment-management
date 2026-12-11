@@ -572,6 +572,11 @@ Tasks depending on qualified legal/tax review (DPDP interpretation, applicable t
     - Add frontend screens for privacy/data requests, grievances, family members and file upload where backend exists; call markAttached from domain modules that take attachments; map MaxUploadSizeExceededException to a 413 problem response; pass SOCIETIX_FILES_SIGNING_KEY in docker-compose.yml
     - _Requirements: 18, 25_
 
+- [x] 42. M11 ? Maintenance request attachments
+  - [x] 42.1 Implement maintenance request attachments end to end
+    - Migration V28 (maintenance_attachments, tenant-owned, RLS), maintenance API accepts/returns file ids, calls FileService.markAttached, enforces visibility (requester, assignee, admins), limit per request; frontend wires FileUpload into create/detail views with download via brokered link
+    - _Requirements: 1.11, 1.12, 10_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP; core implementation tasks are never marked optional.

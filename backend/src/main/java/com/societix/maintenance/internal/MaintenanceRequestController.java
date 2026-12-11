@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.societix.common.api.PageQuery;
 import com.societix.common.api.PageResponse;
+import com.societix.filestorage.api.FileDownloadLink;
 import com.societix.maintenance.api.MaintenanceRequestService;
 import com.societix.maintenance.api.MaintenanceRequestView;
 import com.societix.maintenance.api.MaintenanceStatus;
@@ -43,6 +45,9 @@ class MaintenanceRequestController {
     record AssignRequest(@NotNull UUID assigneeUserId) {
     }
 
+    record AttachmentRequest(@NotNull UUID fileId) {
+    }
+
     record StatusRequest(@NotNull MaintenanceStatus status) {
     }
 
@@ -68,6 +73,21 @@ class MaintenanceRequestController {
     @PostMapping("/{id}/assign")
     MaintenanceRequestView assign(@PathVariable UUID id, @Valid @RequestBody AssignRequest body) {
         return service.assign(id, body.assigneeUserId());
+    }
+
+    @PostMapping("/{id}/attachments")
+    MaintenanceRequestView addAttachment(@PathVariable UUID id, @Valid @RequestBody AttachmentRequest body) {
+        return service.addAttachment(id, body.fileId());
+    }
+
+    @DeleteMapping("/{id}/attachments/{attachmentId}")
+    MaintenanceRequestView removeAttachment(@PathVariable UUID id, @PathVariable UUID attachmentId) {
+        return service.removeAttachment(id, attachmentId);
+    }
+
+    @PostMapping("/{id}/attachments/{attachmentId}/download-link")
+    FileDownloadLink attachmentDownloadLink(@PathVariable UUID id, @PathVariable UUID attachmentId) {
+        return service.attachmentDownloadLink(id, attachmentId);
     }
 
     @PostMapping("/{id}/status")

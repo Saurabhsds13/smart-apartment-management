@@ -19,7 +19,6 @@ Honest status of what has NOT been verified or is incomplete. Review before any 
 | L6 | Dev-demo seed data (`db/devdata`) is not present. | No demo data out of the box. |
 | L7 | Termination export/delete covers only the compliance module. Other modules do not implement `SocietyDataContributor`. | Society data export/deletion is incomplete. |
 | L8 | Erasure leaves MFA and resident-flat data. | Erasure is not complete; relevant to DPDP obligations. |
-| L9 | Files are never attached via `markAttached`. | Uploaded files may be treated as unattached (e.g. orphan cleanup). |
 
 ## Operational gaps
 

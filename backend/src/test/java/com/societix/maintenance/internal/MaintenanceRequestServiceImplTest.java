@@ -319,4 +319,69 @@ class MaintenanceRequestServiceImplTest {
             assertThat(fx.service.list(null, 0, 20).content()).isEmpty();
         }
     }
+
+    @Nested
+    @DisplayName("attachments")
+    class Attachments {
+
+        @Test
+        @DisplayName("the requester attaches their own file; it is listed, marked attached, and audited by ids only")
+        void addAndList() {
+            MaintenanceFixture fx = new MaintenanceFixture(MembershipRole.OWNER);
+            UUID id = fx.service.submit(null, true, "Leak").id();
+            UUID file = fx.fileBy(fx.actorId());
+            MaintenanceRequestView v = fx.service.addAttachment(id, file);
+            assertThat(v.attachments()).hasSize(1);
+            assertThat(v.attachments().get(0).fileId()).isEqualTo(file);
+            assertThat(v.attachments().get(0).name()).isEqualTo("photo.png");
+            verify(fx.fileService).markAttached(file);
+            verify(fx.audit).record(argThat((AuditEntry e) -> e.action().equals("MAINTENANCE_ATTACHMENT_ADDED")
+                    && !e.afterSummary().contains("photo.png")));
+            assertThat(fx.service.get(id).attachments()).hasSize(1);
+        }
+
+        @Test
+        @DisplayName("another user's file, an already attached file, and a sixth file are rejected")
+        void rejections() {
+            MaintenanceFixture fx = new MaintenanceFixture(MembershipRole.OWNER);
+            UUID id = fx.service.submit(null, true, "Leak").id();
+            UUID foreign = fx.fileBy(UUID.randomUUID());
+            assertThatThrownBy(() -> fx.service.addAttachment(id, foreign))
+                    .isInstanceOf(ValidationException.class).extracting(e -> code(e)).isEqualTo("not-found");
+            for (int i = 0; i < 5; i++) {
+                fx.service.addAttachment(id, fx.fileBy(fx.actorId()));
+            }
+            UUID sixth = fx.fileBy(fx.actorId());
+            assertThatThrownBy(() -> fx.service.addAttachment(id, sixth))
+                    .isInstanceOf(ValidationException.class).extracting(e -> code(e)).isEqualTo("limit-reached");
+        }
+
+        @Test
+        @DisplayName("users who cannot view the request get not-found; the adder or a manager may remove")
+        void visibilityAndRemoval() {
+            MaintenanceFixture fx = new MaintenanceFixture(MembershipRole.OWNER);
+            UUID requester = fx.actorId();
+            UUID id = fx.service.submit(null, true, "Leak").id();
+            UUID attachment = fx.service.addAttachment(id, fx.fileBy(requester)).attachments().get(0).id();
+            UUID staff = fx.staffIn(MaintenanceFixture.SOCIETY_A);
+
+            fx.actingAs(MembershipRole.OWNER, UUID.randomUUID());
+            UUID other = fx.fileBy(fx.actorId());
+            assertThatThrownBy(() -> fx.service.addAttachment(id, other)).isInstanceOf(NotFoundException.class);
+            assertThatThrownBy(() -> fx.service.attachmentDownloadLink(id, attachment))
+                    .isInstanceOf(NotFoundException.class);
+            assertThatThrownBy(() -> fx.service.removeAttachment(id, attachment))
+                    .isInstanceOf(NotFoundException.class);
+
+            fx.actingAs(MembershipRole.SOCIETY_ADMIN, UUID.randomUUID());
+            fx.service.assign(id, staff);
+            fx.actingAs(MembershipRole.MAINTENANCE_STAFF, staff);
+            assertThat(fx.service.get(id).attachments()).hasSize(1);
+            assertThatThrownBy(() -> fx.service.removeAttachment(id, attachment))
+                    .isInstanceOf(AuthorizationException.class);
+
+            fx.actingAs(MembershipRole.OWNER, requester);
+            assertThat(fx.service.removeAttachment(id, attachment).attachments()).isEmpty();
+        }
+    }
 }

@@ -22,6 +22,7 @@ export function aRequest(overrides: Partial<MaintenanceRequest> = {}): Maintenan
     statusUpdatedAt: '2024-05-01T04:30:00Z',
     resolvedAt: null,
     version: 0,
+    attachments: [],
     ...overrides,
   };
 }

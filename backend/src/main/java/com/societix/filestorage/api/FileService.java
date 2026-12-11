@@ -33,6 +33,20 @@ public interface FileService {
      */
     FileContent download(UUID fileId, long expiresAtEpochSeconds, String signature);
 
+    /**
+     * Metadata of a file that a domain module has already attached ({@link #markAttached}), for any
+     * member of the caller's Society. The CALLING MODULE must first have verified that the caller
+     * may see the record the file is attached to; a file that is not attached, or is in another
+     * Society, is not-found.
+     */
+    FileView getAttached(UUID fileId);
+
+    /**
+     * Like {@link #createDownloadLink} for an attached file, for any member of the caller's
+     * Society. Same precondition as {@link #getAttached}: the calling module authorizes first.
+     */
+    FileDownloadLink createAttachedDownloadLink(UUID fileId);
+
     /** Marks a file as referenced by a domain record so retention no longer removes it. */
     void markAttached(UUID fileId);
 }

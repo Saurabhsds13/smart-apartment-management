@@ -45,6 +45,29 @@ public interface MaintenanceRequestService {
      */
     MaintenanceRequestView updateStatus(UUID requestId, MaintenanceStatus status);
 
+    /** Maximum number of attachments per request. */
+    int MAX_ATTACHMENTS = 5;
+
+    /**
+     * Attaches an uploaded file to a request the caller can view (same visibility rules as
+     * {@link #get}; others get not-found). The file must be in the same Society, uploaded by the
+     * caller (or the caller is a Society_Admin), and not yet attached elsewhere. At most
+     * {@link #MAX_ATTACHMENTS} per request. Returns the updated request.
+     *
+     * @throws com.societix.common.api.ValidationException if the file is missing, already attached,
+     *     already on this request, or the limit is reached
+     */
+    MaintenanceRequestView addAttachment(UUID requestId, UUID fileId);
+
+    /**
+     * Removes an attachment. Allowed for the user who added it and for managers; other viewers get
+     * an authorization error, non-viewers not-found. Returns the updated request.
+     */
+    MaintenanceRequestView removeAttachment(UUID requestId, UUID attachmentId);
+
+    /** Brokered download link for an attachment of a request the caller can view. */
+    com.societix.filestorage.api.FileDownloadLink attachmentDownloadLink(UUID requestId, UUID attachmentId);
+
     /** One request visible to the caller, else not-found (Req 7.7). */
     MaintenanceRequestView get(UUID requestId);
 

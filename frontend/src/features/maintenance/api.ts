@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { apiClient } from '@/lib';
 import type { Page } from '@/features/property/api';
 import { notificationKeys } from '@/features/notifications/api';
+import type { FileDownloadLink } from '@/features/files/api';
 
 /** Mirrors the backend MaintenanceStatus enum (Req 7.1, 7.3, 7.5). */
 export type MaintenanceStatus = 'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'RESOLVED';
@@ -13,6 +14,19 @@ export const STATUS_LABELS: Readonly<Record<MaintenanceStatus, string>> = {
   IN_PROGRESS: 'In progress',
   RESOLVED: 'Resolved',
 };
+
+/** Maximum attachments per request (mirrors MaintenanceRequestService.MAX_ATTACHMENTS). */
+export const MAX_ATTACHMENTS = 5;
+
+/** Mirrors the backend MaintenanceAttachmentView; download goes through the brokered link flow. */
+export interface MaintenanceAttachment {
+  id: string;
+  fileId: string;
+  name: string;
+  contentType: string;
+  sizeBytes: number;
+  addedByUserId: string;
+}
 
 /** Mirrors the backend MaintenanceRequestView contract. `flatId === null` means a common area. */
 export interface MaintenanceRequest {
@@ -31,6 +45,8 @@ export interface MaintenanceRequest {
   statusUpdatedAt: string | null;
   resolvedAt: string | null;
   version: number;
+  /** Filled for a single request; empty in list results. */
+  attachments: MaintenanceAttachment[];
 }
 
 /** Body of POST /maintenance-requests: a flat id, or `commonArea: true` with no flat. */
@@ -115,4 +131,37 @@ export function useUpdateMaintenanceStatus(id: string) {
       apiClient.post<MaintenanceRequest>(`/maintenance-requests/${encodeURIComponent(id)}/status`, { status }),
     onSuccess: afterWrite,
   });
+}
+
+/** Attaches an already uploaded file (the server checks ownership, limit and visibility). */
+export function addMaintenanceAttachment(requestId: string, fileId: string): Promise<MaintenanceRequest> {
+  return apiClient.post<MaintenanceRequest>(`/maintenance-requests/${encodeURIComponent(requestId)}/attachments`, {
+    fileId,
+  });
+}
+
+export function useAddMaintenanceAttachment(id: string) {
+  const afterWrite = useAfterWrite();
+  return useMutation({
+    mutationFn: (fileId: string) => addMaintenanceAttachment(id, fileId),
+    onSuccess: afterWrite,
+  });
+}
+
+export function useRemoveMaintenanceAttachment(id: string) {
+  const afterWrite = useAfterWrite();
+  return useMutation({
+    mutationFn: (attachmentId: string) =>
+      apiClient.delete<MaintenanceRequest>(
+        `/maintenance-requests/${encodeURIComponent(id)}/attachments/${encodeURIComponent(attachmentId)}`,
+      ),
+    onSuccess: afterWrite,
+  });
+}
+
+/** Asks the server for a short-lived signed download link for one attachment. */
+export function requestAttachmentLink(requestId: string, attachmentId: string): Promise<FileDownloadLink> {
+  return apiClient.post<FileDownloadLink>(
+    `/maintenance-requests/${encodeURIComponent(requestId)}/attachments/${encodeURIComponent(attachmentId)}/download-link`,
+  );
 }

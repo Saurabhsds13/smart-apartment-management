@@ -191,3 +191,20 @@ describe('Assign dialog', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(/not a member of your society/);
   });
 });
+
+describe('MaintenanceDetailPage attachments', () => {
+  const attachment = { id: 'a1', fileId: 'f9', name: 'leak.png', contentType: 'image/png', sizeBytes: 2048, addedByUserId: 'resident-1' };
+
+  it('lists attachments and offers Remove only to the adder or a manager', async () => {
+    stub(aRequest({ attachments: [attachment] }));
+    const view = renderAs(RESIDENT);
+    expect(await screen.findByText('leak.png')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+    view.unmount();
+    stub(aRequest({ attachments: [{ ...attachment, addedByUserId: 'someone-else' }] }));
+    renderAs(RESIDENT);
+    await screen.findByText('leak.png');
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
+  });
+});

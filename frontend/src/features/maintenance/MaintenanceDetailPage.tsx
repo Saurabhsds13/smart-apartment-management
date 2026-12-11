@@ -7,6 +7,7 @@ import { ApiError, describeApiError, formatDateTimeIst } from '@/lib';
 import { useMaintenanceAccess } from './access';
 import { type MaintenanceRequest, locationText, useMaintenanceRequest, useUpdateMaintenanceStatus } from './api';
 import { AssignRequestDialog } from './AssignRequestDialog';
+import { MaintenanceAttachments } from './MaintenanceAttachments';
 import { StatusBadge } from './MaintenanceParts';
 
 /** A user-facing message for a failed status change; 409 means the status moved on (Req 7.5). */
@@ -149,6 +150,8 @@ function RequestDetail({
 
       <h2 className="mb-2 text-base font-semibold text-[var(--color-text-primary)]">Description</h2>
       <p className="whitespace-pre-line break-words text-[var(--color-text-primary)]">{r.description}</p>
+
+      <MaintenanceAttachments request={r} />
 
       {canAssign && <AssignRequestDialog open={assignOpen} onOpenChange={setAssignOpen} request={r} />}
       <ConfirmDialog

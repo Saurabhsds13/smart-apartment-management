@@ -26,6 +26,7 @@ your building or your flat. Open one to read it in full.
 
 1. Go to **Maintenance** and submit a request for your flat, or for a common area, with a description.
 2. Follow the status: **Open → Assigned → In progress → Resolved**. You can see who it is assigned to.
+3. Attach up to 5 photos or PDFs (JPEG, PNG or PDF, 5 MB each) when you raise the request, or later from the request page. Use **Download** to open one and **Remove** to take back one you added. Only you, the assigned staff member and the facility team can see them.
 
 ## Dues and invoices (owners and tenants)
 
