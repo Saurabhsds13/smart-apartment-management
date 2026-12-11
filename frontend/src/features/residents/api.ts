@@ -53,6 +53,14 @@ export function useResidentDirectory(q: string, page: number) {
   });
 }
 
+/** The signed-in member's own active flats (any member; no directory permission needed). */
+export function useMyResidencies() {
+  return useQuery({
+    queryKey: [...keys.all, 'mine'],
+    queryFn: ({ signal }) => apiClient.get<Resident[]>('/residents/mine', { signal }),
+  });
+}
+
 export function useFlatResidents(flatId: string, includeEnded: boolean) {
   return useQuery({
     queryKey: [...keys.flat(flatId), includeEnded],

@@ -18,6 +18,12 @@ spring:
   main:
     banner-mode: "off"
 
+  # Multipart uploads: the service enforces the 5 MB policy; this is a hard transport ceiling.
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 7MB
+
   jpa:
     open-in-view: false
     hibernate:
@@ -116,6 +122,15 @@ societix:
       trust-forwarded-for: ${SOCIETIX_RATE_LIMIT_TRUST_FORWARDED_FOR:true}
   mail:
     from: ${SOCIETIX_MAIL_FROM:no-reply@societix.app}
+  # ---------------------------------------------------------------------
+  # Secure file storage (Req 1.11, 1.12, 17.6, 17.7; task 34.2).
+  #   storage-dir - root directory for uploaded bytes; MUST be outside any web-served path.
+  #                 Blank = <java.io.tmpdir>/societix-files (development only).
+  #   signing-key - secret for download-link signatures (from env). Blank = random per process.
+  # ---------------------------------------------------------------------
+  files:
+    storage-dir: ${SOCIETIX_FILES_STORAGE_DIR:}
+    signing-key: ${SOCIETIX_FILES_SIGNING_KEY:}
   # ---------------------------------------------------------------------
   # Data retention jobs (Req 1.10, 18.4, 25.5, BR14; task 35.1). Category-specific
   # retention windows are configured in the retention_policies table (seeded with the
@@ -244,6 +259,9 @@ spring:
     password: ${SOCIETIX_FLYWAY_PASSWORD:postgres}
     # db/devdata holds DEVELOPMENT-ONLY demo data (never on the prod classpath location list).
     locations: classpath:db/migration,classpath:db/devdata
+    # Demo seed is V1000+; allow real schema migrations added later (V28+) to still apply to a
+    # local DB that already ran the seed.
+    out-of-order: true
   mail:
     # MailHog captures outbound email locally (Req A4); UI on http://localhost:8025.
     host: ${SOCIETIX_MAIL_HOST:localhost}

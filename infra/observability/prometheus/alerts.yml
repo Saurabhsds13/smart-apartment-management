@@ -1,0 +1,31 @@
+groups:
+  - name: societix-backend
+    rules:
+      - alert: SocietixHighErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{application="societix-backend", status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{application="societix-backend"}[5m])) > 0.05
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "5xx ratio above 5% for 5m"
+      - alert: SocietixReadLatencyP95High
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application="societix-backend", method="GET"}[5m]))) > 0.3
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: "Read p95 above 300ms target (Req 20.1)"
+      - alert: SocietixWriteLatencyP95High
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application="societix-backend", method=~"POST|PUT|PATCH|DELETE"}[5m]))) > 0.5
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: "Write p95 above 500ms target (Req 20.2)"
+      - alert: SocietixBackendDown
+        expr: up{job="societix-backend"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "Backend scrape target is down"

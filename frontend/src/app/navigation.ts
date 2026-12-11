@@ -31,6 +31,14 @@ export const PRIMARY_NAV: ReadonlyArray<NavItem> = [
     requires: ['PROPERTY_STRUCTURE_MANAGE'],
   },
   { key: 'residents', label: 'Residents', to: '/residents', requires: ['RESIDENT_MANAGE'] },
+  // Guided setup and CSV import of flats/residents (task 39.2; Req 4.1, 13.1).
+  {
+    key: 'onboarding',
+    label: 'Setup & import',
+    to: '/onboarding',
+    requires: ['PROPERTY_STRUCTURE_MANAGE'],
+    societyOnly: true,
+  },
   // Every society member has their own notifications (Req 15.2); no permission gate.
   { key: 'notifications', label: 'Notifications', to: '/notifications', requires: [], societyOnly: true },
   // The server filters a resident's list to their target scope (Req 6.7).
@@ -125,6 +133,27 @@ export const PRIMARY_NAV: ReadonlyArray<NavItem> = [
     requires: ['REPORT_GENERATE'],
     societyOnly: true,
   },
+  // Owners and tenants manage family members of their own flat (Req 5.3, 5.7).
+  {
+    key: 'my-household',
+    label: 'My household',
+    to: '/my-household',
+    requires: ['FAMILY_MEMBER_MANAGE'],
+    societyOnly: true,
+  },
+  // Privacy self-service and grievances are open to every society member (Req 18.5-18.7, 25.1-25.4).
+  { key: 'privacy', label: 'Privacy & data', to: '/privacy', requires: [], societyOnly: true },
+  { key: 'grievances', label: 'Grievances', to: '/grievances', requires: [], societyOnly: true },
+  // Handler views for data-principal requests and compliance records (Req 25.1-25.8).
+  {
+    key: 'data-requests',
+    label: 'Data requests',
+    to: '/privacy/requests',
+    requires: ['PRIVACY_REQUEST_HANDLE'],
+    societyOnly: true,
+  },
+  // Platform admins reach compliance records too, so this entry is not society-gated.
+  { key: 'compliance', label: 'Compliance', to: '/compliance', requires: ['PRIVACY_REQUEST_HANDLE'] },
   // Platform administration (Req 13.1, 13.3, 13.6): onboarding, lifecycle, metrics, audited
   // drill-down. Shown only to platform-scope admins, who have no society (so never societyOnly).
   {

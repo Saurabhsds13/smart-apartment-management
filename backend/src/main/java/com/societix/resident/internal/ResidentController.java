@@ -62,6 +62,12 @@ class ResidentController {
         return service.endAssociation(flatId, associationId);
     }
 
+    /** The signed-in member's own active flats; no permission beyond membership is needed. */
+    @GetMapping("/residents/mine")
+    List<ResidentView> mine() {
+        return service.listMine();
+    }
+
     @GetMapping("/residents")
     PageResponse<ResidentView> directory(
             @RequestParam(name = "q", required = false) String q,

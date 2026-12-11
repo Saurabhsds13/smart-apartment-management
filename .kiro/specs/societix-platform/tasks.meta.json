@@ -47,6 +47,10 @@
     "32.3 Write property test for society provisioning atomicity": {
       "status": "passed",
       "lastRunTimestamp": 1793873789589
+    },
+    "34.3 Write property test for file URL expiry and authorization": {
+      "status": "passed",
+      "lastRunTimestamp": 1796969603773
     }
   },
   "executionHistory": {
@@ -821,6 +825,11 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008979707
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796974043825
       }
     ],
     "18.1 Implement notifications entities, migration, and NotificationService": [
@@ -998,6 +1007,11 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008980507
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796974044572
       }
     ],
     "22.1 Implement charge_rules and charge_rule_versions entities and migrations": [
@@ -1326,6 +1340,11 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008982197
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796974045214
       }
     ],
     "27.1 Implement visitor_records entity, migration, and entry/exit": [
@@ -1406,6 +1425,11 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008982663
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796974045898
       }
     ],
     "29.1 Implement facilities entity, migration, and configuration": [
@@ -1508,6 +1532,11 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008983246
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796974046694
       }
     ],
     "31.1 Implement financial and operational reports": [
@@ -1622,6 +1651,11 @@
         "executionId": "2fb93d66-10cd-4b70-be9f-51e6c30516f9",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793872711617
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796968434441
       }
     ],
     "32.4 Write tenant-isolation tests for platform metrics and drill-down": [
@@ -1646,6 +1680,11 @@
         "executionId": "2fb93d66-10cd-4b70-be9f-51e6c30516f9",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793872710338
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796968434900
       }
     ],
     "33. M8 Checkpoint": [
@@ -1653,6 +1692,11 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008984079
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796974047496
       }
     ],
     "34.1 Implement rate limiting on sensitive endpoints": [
@@ -1665,6 +1709,11 @@
         "executionId": "2fb93d66-10cd-4b70-be9f-51e6c30516f9",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793872709408
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796968435460
       }
     ],
     "34.2 Implement secure file upload/storage and brokered URLs": [
@@ -1672,6 +1721,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008984270
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796968512650
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969432229
       }
     ],
     "34.3 Write property test for file URL expiry and authorization": [
@@ -1679,6 +1738,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008984346
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969437384
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969627163
       }
     ],
     "34.4 Write tenant-isolation tests for file access": [
@@ -1686,6 +1755,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008984471
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969437615
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969627327
       }
     ],
     "35.1 Implement category-specific retention policies and jobs": [
@@ -1698,6 +1777,11 @@
         "executionId": "2fb93d66-10cd-4b70-be9f-51e6c30516f9",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793872708332
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796968435965
       }
     ],
     "35.2 Write property test for category-specific retention": [
@@ -1705,6 +1789,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008984622
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969438344
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969627956
       }
     ],
     "35.3 Write tenant-isolation tests for background jobs": [
@@ -1712,6 +1806,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008984696
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969438893
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969628135
       }
     ],
     "36.1 Implement consent and data-principal request capabilities": [
@@ -1719,6 +1823,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008984780
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969634154
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796971675844
       }
     ],
     "36.2 Implement grievance, breach, processor, and tenant-termination capabilities": [
@@ -1726,6 +1840,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008984863
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969634675
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796971676050
       }
     ],
     "36.3 Write unit tests for privacy capabilities": [
@@ -1733,6 +1857,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008984946
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796971676623
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796972170340
       }
     ],
     "37.1 Run accessibility conformance pass": [
@@ -1740,6 +1874,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985030
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796971677193
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796972170826
       }
     ],
     "37.2 Add performance validation against p95 targets": [
@@ -1747,6 +1891,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985111
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796972172627
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796973468705
       }
     ],
     "37.3 Implement observability dashboards": [
@@ -1754,6 +1908,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985191
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796971677820
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796972171571
       }
     ],
     "37.4 Implement encrypted backup + restore verification and deployment docs": [
@@ -1761,6 +1925,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985275
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796971678398
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796972172209
       }
     ],
     "38. M9 Checkpoint": [
@@ -1768,6 +1942,11 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985363
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796974048181
       }
     ],
     "39.1 Write end-to-end Playwright journeys across MVP": [
@@ -1775,6 +1954,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985450
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796973469026
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796973936410
       }
     ],
     "39.2 Implement onboarding/data-import workflow": [
@@ -1782,6 +1971,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985568
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796972177180
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796973467541
       }
     ],
     "39.3 Author admin and resident documentation": [
@@ -1789,6 +1988,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985723
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796972177792
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796973467935
       }
     ],
     "39.4 Create privacy/legal review checklist, release checklist, and known-limitations register": [
@@ -1796,6 +2005,16 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985843
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796972178424
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796973468535
       }
     ],
     "40. M10 Final checkpoint": [
@@ -1803,6 +2022,11 @@
         "executionId": "06402615-30da-465c-b638-6cc1b821d2f7",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793008985988
+      },
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796974048560
       }
     ],
     "3. M1 — ArchUnit module-boundary test harness": [
@@ -1950,6 +2174,79 @@
         "executionId": "2fb93d66-10cd-4b70-be9f-51e6c30516f9",
         "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
         "timestamp": 1793872686075
+      }
+    ],
+    "32. M8 — Platform administration": [
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796968434995
+      }
+    ],
+    "34. M9 — Rate limiting and secure file handling": [
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969627430
+      }
+    ],
+    "35. M9 — Retention jobs and tenant-scoped background processing": [
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796969628222
+      }
+    ],
+    "36. M9 — Privacy / DPDP-readiness capabilities (LEGAL-REVIEW-PENDING)": [
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796972170592
+      }
+    ],
+    "37. M9 — Accessibility, performance, observability, backup/deployment hardening": [
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796973468846
+      }
+    ],
+    "39. M10 — Commercial launch readiness": [
+      {
+        "executionId": "1a216257-f1a9-4f48-869d-a988551c5b81",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796973936701
+      }
+    ],
+    "41.1 Create dev-demo seed so the app can be logged into locally": [
+      {
+        "executionId": "f40658c8-242c-4a3c-9039-c4cbf2630dbf",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796979725770
+      },
+      {
+        "executionId": "f40658c8-242c-4a3c-9039-c4cbf2630dbf",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796980225670
+      }
+    ],
+    "41.2 Close functional gaps found during review": [
+      {
+        "executionId": "f40658c8-242c-4a3c-9039-c4cbf2630dbf",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796980225881
+      },
+      {
+        "executionId": "f40658c8-242c-4a3c-9039-c4cbf2630dbf",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796981231704
+      }
+    ],
+    "41. M11 ? Dev seed and functional completion for UI review": [
+      {
+        "executionId": "f40658c8-242c-4a3c-9039-c4cbf2630dbf",
+        "chatSessionId": "sess_1e7d0726-e348-42f0-bf02-cb2c6cbb1c7b",
+        "timestamp": 1796981232004
       }
     ]
   }

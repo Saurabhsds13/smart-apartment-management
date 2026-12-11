@@ -103,7 +103,7 @@ describe('filterNavByPermissions', () => {
     const { hasAny, hasAll } = predicates([]);
     const result = filterNavByPermissions(PRIMARY_NAV, hasAny, hasAll, true);
 
-    expect(result.map((i) => i.key)).toEqual(['overview', 'notifications']);
+    expect(result.map((i) => i.key)).toEqual(['overview', 'notifications', 'privacy', 'grievances']);
   });
 
   it('shows residents only with RESIDENT_MANAGE', () => {
@@ -117,6 +117,8 @@ describe('filterNavByPermissions', () => {
       'overview',
       'residents',
       'notifications',
+      'privacy',
+      'grievances',
     ]);
   });
 

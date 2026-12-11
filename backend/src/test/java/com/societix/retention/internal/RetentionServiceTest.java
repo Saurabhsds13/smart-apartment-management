@@ -21,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.societix.filestorage.api.FileStorageRetention;
 import com.societix.notification.api.NotificationRetention;
 import com.societix.retention.api.RetentionCategory;
 import com.societix.retention.api.RetentionJobRunView;
@@ -55,6 +56,7 @@ class RetentionServiceTest {
     private FakeTenantJobScope jobScope;
     private FakeVisitorRetention visitor;
     private FakeNotificationRetention notification;
+    private FakeFileStorageRetention files;
     private PolicyStore policies;
     private RunStore runs;
     private DefaultRetentionService service;
@@ -64,6 +66,7 @@ class RetentionServiceTest {
         jobScope = new FakeTenantJobScope();
         visitor = new FakeVisitorRetention();
         notification = new FakeNotificationRetention();
+        files = new FakeFileStorageRetention();
         policies = new PolicyStore();
         runs = new RunStore();
 
@@ -81,7 +84,8 @@ class RetentionServiceTest {
         RetentionPolicyResolver resolver = new RetentionPolicyResolver(policies.repository());
         RetentionJobRunRecorder recorder = new RetentionJobRunRecorder(runs.repository());
         CategoryPurgeRegistry registry = new CategoryPurgeRegistry(
-                new SingletonProvider<>(visitor), new SingletonProvider<>(notification));
+                new SingletonProvider<>(visitor), new SingletonProvider<>(notification),
+                new SingletonProvider<>(files));
         Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 
         service = new DefaultRetentionService(societies, jobScope, resolver, recorder, registry, clock);
@@ -144,13 +148,21 @@ class RetentionServiceTest {
     }
 
     @Test
-    @DisplayName("preservation: temp_upload is a no-op until the files table exists (zero removals)")
-    void tempUploadIsNoOp() {
+    @DisplayName("temp_upload purges only expired temporary files of the armed society")
+    void tempUploadPurgesExpiredTemporaryFilesOfOneSociety() {
+        OffsetDateTime now = OffsetDateTime.ofInstant(NOW, ZoneOffset.UTC);
+        files.add(SOCIETY_A, now.minusDays(45));
+        files.add(SOCIETY_A, now.minusDays(5));
+        files.add(SOCIETY_B, now.minusDays(45));
+
         List<RetentionJobRunView> result = service.runForSociety(SOCIETY_A);
 
         RetentionJobRunView temp = runOf(result, RetentionCategory.TEMP_UPLOAD);
         assertThat(temp.status()).isEqualTo(RetentionJobStatus.SUCCEEDED);
-        assertThat(temp.removedCount()).isZero();
+        assertThat(temp.removedCount()).isEqualTo(1);
+        assertThat(files.lastCutoff).isEqualTo(now.minusDays(30));
+        assertThat(files.countFor(SOCIETY_A)).isEqualTo(1);
+        assertThat(files.countFor(SOCIETY_B)).isEqualTo(1);
     }
 
     @Test
@@ -240,10 +252,12 @@ class RetentionServiceTest {
             try {
                 visitor.currentScope = societyId;
                 notification.currentScope = societyId;
+                files.currentScope = societyId;
                 return work.get();
             } finally {
                 visitor.currentScope = null;
                 notification.currentScope = null;
+                files.currentScope = null;
                 armed = previous;
             }
         }
@@ -279,6 +293,37 @@ class RetentionServiceTest {
             List<OffsetDateTime> societyRows = rows(societyId);
             int before = societyRows.size();
             societyRows.removeIf(entered -> entered.isBefore(cutoff));
+            return before - societyRows.size();
+        }
+    }
+
+    /** A fake file purge SPI: temporary-file creation times are kept per society. */
+    private static final class FakeFileStorageRetention implements FileStorageRetention {
+        final Map<UUID, List<OffsetDateTime>> createdBySociety = new HashMap<>();
+        UUID currentScope;
+        OffsetDateTime lastCutoff;
+
+        void add(UUID societyId, OffsetDateTime createdAt) {
+            rows(societyId).add(createdAt);
+        }
+
+        private List<OffsetDateTime> rows(UUID societyId) {
+            return createdBySociety.computeIfAbsent(societyId, k -> new ArrayList<>());
+        }
+
+        int countFor(UUID societyId) {
+            return rows(societyId).size();
+        }
+
+        @Override
+        public int purgeTemporaryFilesCreatedBefore(UUID societyId, OffsetDateTime cutoff) {
+            if (currentScope == null) {
+                throw new IllegalStateException("purge ran with no society scope armed");
+            }
+            lastCutoff = cutoff;
+            List<OffsetDateTime> societyRows = rows(societyId);
+            int before = societyRows.size();
+            societyRows.removeIf(created -> created.isBefore(cutoff));
             return before - societyRows.size();
         }
     }

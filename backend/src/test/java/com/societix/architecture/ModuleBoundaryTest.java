@@ -67,6 +67,9 @@ class ModuleBoundaryTest {
             "platformadmin",
             "reporting",
             "retention",
+            "privacy",
+            "compliance",
+            "onboarding",
             "common");
 
     /**

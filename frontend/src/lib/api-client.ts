@@ -88,7 +88,9 @@ async function request<T>(method: string, path: string, options: RequestOptions 
   headers.set('Accept', 'application/json');
 
   const hasBody = options.body !== undefined;
-  if (hasBody) {
+  // Multipart uploads: the browser sets the multipart Content-Type with its boundary.
+  const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  if (hasBody && !isForm) {
     headers.set('Content-Type', 'application/json');
   }
 
@@ -107,7 +109,7 @@ async function request<T>(method: string, path: string, options: RequestOptions 
     credentials: 'include',
   };
   if (hasBody) {
-    init.body = JSON.stringify(options.body);
+    init.body = isForm ? (options.body as FormData) : JSON.stringify(options.body);
   }
   if (options.signal) {
     init.signal = options.signal;

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
+import { useAuth } from "@/hooks";
+import { TerminationSection } from "./TerminationSection";
 import { Alert, Button, ErrorState, FormField, Input, SkeletonText, useToast } from "@/components/ui";
 import { usePlatformAccess } from "./access";
 import {
@@ -24,6 +26,7 @@ import { SocietyActionDialog, type SocietyAction } from "./SocietyActionDialog";
  */
 export function PlatformPage(): JSX.Element {
   const { isPlatformAdmin, canManageLifecycle, canViewMetrics } = usePlatformAccess();
+  const { hasPermission } = useAuth();
 
   useEffect(() => {
     document.title = "Platform \u00B7 Societix";
@@ -50,6 +53,7 @@ export function PlatformPage(): JSX.Element {
       <div className="flex flex-col gap-10">
         {canViewMetrics && <MetricsSection />}
         {canManageLifecycle && <LifecycleSection />}
+        {canManageLifecycle && hasPermission("PRIVACY_REQUEST_HANDLE") && <TerminationSection />}
       </div>
     </section>
   );

@@ -171,6 +171,48 @@
         </dependency>
     </dependencies>
 
+    <!--
+      Integration tests (*IT classes: Testcontainers + PostgreSQL) are NOT run by Surefire
+      (its default includes are *Test/*Tests/Test*/*TestCase) and the default build has no
+      Failsafe binding, so `mvn verify` alone does not run them. The profile below adds
+      Failsafe, and is active ONLY when Docker is declared available:
+          ./mvnw verify -Ddocker.available=true      (or -Pintegration-tests)
+      Default builds, and `mvnw -o -DforkCount=0 test`, are unaffected.
+    -->
+    <profiles>
+        <profile>
+            <id>integration-tests</id>
+            <activation>
+                <property>
+                    <name>docker.available</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <!-- version managed by spring-boot-starter-parent -->
+                        <configuration>
+                            <includes>
+                                <include>**/*IT.java</include>
+                            </includes>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
     <build>
         <plugins>
             <!-- Produces the executable Spring Boot jar. -->

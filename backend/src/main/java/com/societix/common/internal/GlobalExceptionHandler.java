@@ -21,6 +21,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.List;
 
@@ -158,6 +159,20 @@ public class GlobalExceptionHandler {
                 ? ex.getMessage()
                 : "The request conflicts with the current state of the resource.";
         return build(HttpStatus.CONFLICT, "conflict", "Conflict", detail, request, null);
+    }
+
+    // --- Payload too large (413) -------------------------------------------
+
+    /**
+     * Handles uploads that exceed the multipart size limit (Req 1.11). Produces a {@code 413}
+     * envelope; the file name and size are never echoed.
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ProblemDetail> handleUploadTooLarge(
+            MaxUploadSizeExceededException ex, HttpServletRequest request) {
+
+        return build(HttpStatus.PAYLOAD_TOO_LARGE, "payload-too-large", "File too large",
+                "The file is too large. Choose a file of 5 MB or less.", request, null);
     }
 
     // --- Rate limit (429) ---------------------------------------------------

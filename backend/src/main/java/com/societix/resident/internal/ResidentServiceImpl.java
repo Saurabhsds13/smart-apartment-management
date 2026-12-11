@@ -211,6 +211,25 @@ class ResidentServiceImpl implements ResidentService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<ResidentView> listMine() {
+        tenantDataScope.activate();
+        Actor actor = currentActor.require();
+        if (actor.societyId().isEmpty()) {
+            throw new AuthorizationException();
+        }
+        UUID societyId = tenantContext.currentSocietyId();
+        List<ResidentAssociation> rows =
+                associations.findBySocietyIdAndUserIdAndEndAtIsNull(societyId, actor.userId());
+        Map<UUID, MemberSummary> people = members.summaries(societyId, List.of(actor.userId()));
+        return rows.stream()
+                .sorted(Comparator.comparing((ResidentAssociation r) -> r.getRelation().ordinal())
+                        .thenComparing(ResidentAssociation::getStartAt))
+                .map(r -> toView(r, properties.findFlat(r.getFlatId()).orElse(null), people.get(actor.userId())))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public PageResponse<ResidentView> directory(String query, int page, int size) {
         tenantDataScope.activate();
         Actor actor = currentActor.require();

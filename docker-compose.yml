@@ -80,6 +80,9 @@ services:
       SOCIETIX_STORAGE_PROVIDER: ${SOCIETIX_STORAGE_PROVIDER:-filesystem}
       SOCIETIX_STORAGE_LOCATION: ${SOCIETIX_STORAGE_LOCATION:-/var/societix/files}
       SOCIETIX_STORAGE_BUCKET: ${SOCIETIX_STORAGE_BUCKET:-}
+      # Secret for signed file download links. Blank = random per process (links stop
+      # working after a restart); set a stable value in .env for any shared environment.
+      SOCIETIX_FILES_SIGNING_KEY: ${SOCIETIX_FILES_SIGNING_KEY:-}
       # Session / cookie settings (design ADR-3).
       SOCIETIX_SESSION_COOKIE_SECURE: ${SOCIETIX_SESSION_COOKIE_SECURE:-false}
       SOCIETIX_SESSION_COOKIE_SAMESITE: ${SOCIETIX_SESSION_COOKIE_SAMESITE:-Lax}

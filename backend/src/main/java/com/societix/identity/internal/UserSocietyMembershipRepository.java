@@ -90,4 +90,12 @@ public interface UserSocietyMembershipRepository
                                      @Param("pattern") String pattern,
                                      @Param("status") MembershipStatus status,
                                      Pageable pageable);
-}
+
+    /** Active users with an active membership in the society whose lower-cased email is in the set (task 39.2). */
+    @Query("select distinct u from UserSocietyMembership m, User u "
+            + "where u.id = m.userId and m.societyId = :societyId and m.status = :membershipStatus "
+            + "and u.status = :userStatus and lower(u.email) in :emails")
+    List<User> findActiveMembersByLowerEmail(@Param("societyId") UUID societyId,
+                                             @Param("emails") Collection<String> emails,
+                                             @Param("membershipStatus") MembershipStatus membershipStatus,
+                                             @Param("userStatus") UserStatus userStatus);}

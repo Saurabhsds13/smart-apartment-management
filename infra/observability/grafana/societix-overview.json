@@ -1,0 +1,102 @@
+{
+  "title": "Societix Backend - Requests, Errors, Latency",
+  "uid": "societix-backend-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "tags": ["societix", "observability"],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus"
+      },
+      {
+        "name": "logs_datasource",
+        "type": "datasource",
+        "query": "loki"
+      },
+      {
+        "name": "correlation_id",
+        "type": "textbox",
+        "query": ""
+      },
+      {
+        "name": "uri_excl",
+        "type": "constant",
+        "query": "/actuator.*",
+        "hide": 2
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Request rate (req/s) by method",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": "${datasource}",
+      "targets": [
+        { "refId": "A", "legendFormat": "{{method}}",
+          "expr": "sum by (method) (rate(http_server_requests_seconds_count{application=\"societix-backend\", uri!~\"$uri_excl\"}[5m]))" }
+      ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "5xx error ratio",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": "${datasource}",
+      "fieldConfig": { "defaults": { "unit": "percentunit" } },
+      "targets": [
+        { "refId": "A", "legendFormat": "5xx ratio",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"societix-backend\", status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{application=\"societix-backend\"}[5m]))" }
+      ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Responses by status class",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": "${datasource}",
+      "targets": [
+        { "refId": "A", "legendFormat": "{{outcome}}",
+          "expr": "sum by (outcome) (rate(http_server_requests_seconds_count{application=\"societix-backend\"}[5m]))" }
+      ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Latency p50 / p95 / p99 (read: GET)",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": "${datasource}",
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        { "refId": "A", "legendFormat": "p50", "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"societix-backend\", method=\"GET\"}[5m])))" },
+        { "refId": "B", "legendFormat": "p95", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"societix-backend\", method=\"GET\"}[5m])))" },
+        { "refId": "C", "legendFormat": "p99", "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"societix-backend\", method=\"GET\"}[5m])))" }
+      ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Latency p95 (write: POST/PUT/PATCH/DELETE)",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "datasource": "${datasource}",
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        { "refId": "A", "legendFormat": "p95 write", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"societix-backend\", method=~\"POST|PUT|PATCH|DELETE\"}[5m])))" }
+      ]
+    },
+    {
+      "id": 6, "type": "table", "title": "Slowest endpoints (p95, by URI template)",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "datasource": "${datasource}",
+      "targets": [
+        { "refId": "A", "instant": true, "format": "table",
+          "expr": "topk(10, histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket{application=\"societix-backend\", uri!~\"$uri_excl\"}[5m]))))" }
+      ]
+    },
+    {
+      "id": 7, "type": "logs", "title": "Logs for a correlation id (set the variable above)",
+      "description": "Paste the X-Correlation-Id from a response header or error envelope into the correlation_id variable to see every log line of that request.",
+      "gridPos": { "x": 0, "y": 24, "w": 24, "h": 10 },
+      "datasource": "${logs_datasource}",
+      "targets": [
+        { "refId": "A", "expr": "{service_name=\"societix-backend\"} | json | correlationId=\"$correlation_id\"" }
+      ]
+    }
+  ]
+}

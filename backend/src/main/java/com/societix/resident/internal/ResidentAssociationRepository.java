@@ -20,6 +20,8 @@ public interface ResidentAssociationRepository extends TenantScopedRepository<Re
 
     List<ResidentAssociation> findBySocietyIdAndFlatId(UUID societyId, UUID flatId);
 
+    List<ResidentAssociation> findBySocietyIdAndUserIdAndEndAtIsNull(UUID societyId, UUID userId);
+
     List<ResidentAssociation> findBySocietyIdAndFlatIdAndEndAtIsNull(UUID societyId, UUID flatId);
 
     boolean existsBySocietyIdAndFlatIdAndEndAtIsNull(UUID societyId, UUID flatId);

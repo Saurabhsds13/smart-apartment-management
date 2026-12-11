@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
+import com.societix.filestorage.api.FileStorageRetention;
 import com.societix.notification.api.NotificationRetention;
 import com.societix.retention.api.RetentionCategory;
 import com.societix.visitor.api.VisitorRetention;
@@ -23,8 +24,8 @@ import com.societix.visitor.api.VisitorRetention;
  * <ul>
  *   <li><b>AUDIT_SECURITY</b> — audit records are immutable/append-only and financial-adjacent;
  *       this category is <b>preserve</b>, so the purge is a deliberate no-op returning zero.</li>
- *   <li><b>TEMP_UPLOAD</b> — the {@code files} table arrives with task 34.2; until a files purge SPI
- *       is wired here, this category is a documented no-op returning zero.</li>
+ *   <li><b>TEMP_UPLOAD</b> — delegated to the file module's {@link FileStorageRetention}, which removes
+ *       still-temporary uploads and their stored bytes; attached files are preserved.</li>
  * </ul>
  */
 @Component
@@ -32,11 +33,14 @@ class CategoryPurgeRegistry {
 
     private final ObjectProvider<VisitorRetention> visitorRetention;
     private final ObjectProvider<NotificationRetention> notificationRetention;
+    private final ObjectProvider<FileStorageRetention> fileStorageRetention;
 
     CategoryPurgeRegistry(ObjectProvider<VisitorRetention> visitorRetention,
-                          ObjectProvider<NotificationRetention> notificationRetention) {
+                          ObjectProvider<NotificationRetention> notificationRetention,
+                          ObjectProvider<FileStorageRetention> fileStorageRetention) {
         this.visitorRetention = visitorRetention;
         this.notificationRetention = notificationRetention;
+        this.fileStorageRetention = fileStorageRetention;
     }
 
     /**
@@ -57,9 +61,10 @@ class CategoryPurgeRegistry {
                 // Preserve: audit_records are immutable, append-only, and financial-adjacent (V3).
                 // The design makes this category subject to audit preservation, so we never delete.
                 return 0;
-            case TEMP_UPLOAD:
-                // The files table (task 34.2) is not present yet; no-op until a files purge SPI exists.
-                return 0;
+            case TEMP_UPLOAD: {
+                FileStorageRetention spi = fileStorageRetention.getIfAvailable();
+                return spi == null ? 0 : spi.purgeTemporaryFilesCreatedBefore(societyId, cutoff);
+            }
             default:
                 throw new IllegalStateException("Unhandled retention category: " + category);
         }

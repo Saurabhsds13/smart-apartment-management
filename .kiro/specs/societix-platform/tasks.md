@@ -256,7 +256,7 @@ Tasks depending on qualified legal/tax review (DPDP interpretation, applicable t
     - Role-aware dashboards, validated resident forms, searchable/paginated resident tables
     - _Requirements: 5.1, 5.2, 5.3, 19.4_
 
-- [ ] 17. M3 Checkpoint
+- [x] 17. M3 Checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 18. M4 — In-app notification module
@@ -305,7 +305,7 @@ Tasks depending on qualified legal/tax review (DPDP interpretation, applicable t
     - Resident raise-request form, staff/admin assignment + status board, resolution flow
     - _Requirements: 7.1, 7.3, 7.5, 19.4_
 
-- [ ] 21. M4 Checkpoint
+- [x] 21. M4 Checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 22. M5 — Charge rules (versioned, effective-dated)
@@ -387,7 +387,7 @@ Tasks depending on qualified legal/tax review (DPDP interpretation, applicable t
     - Validated payment form with external reference, receipt view, credit allocation UI
     - _Requirements: 9.1, 19.4_
 
-- [ ] 26. M5 Checkpoint — billing and payments
+- [x] 26. M5 Checkpoint — billing and payments
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 27. M6 — Visitor management
@@ -408,7 +408,7 @@ Tasks depending on qualified legal/tax review (DPDP interpretation, applicable t
     - Guard entry/exit forms, visitor log table, resident approve/deny UI with notifications
     - _Requirements: 10.1, 10.6, 11.2, 19.4_
 
-- [ ] 28. M6 Checkpoint
+- [x] 28. M6 Checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 29. M7 — Facilities and facility booking
@@ -433,7 +433,7 @@ Tasks depending on qualified legal/tax review (DPDP interpretation, applicable t
     - Facility config, booking request with validation, approval queue, cancellation/no-show UI
     - _Requirements: 12.1, 12.2, 12.9, 19.4_
 
-- [ ] 30. M7 Checkpoint
+- [x] 30. M7 Checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 31. M8 — Reports (tenant-scoped, read-only)
@@ -454,7 +454,7 @@ Tasks depending on qualified legal/tax review (DPDP interpretation, applicable t
     - Report views, zero-state UI, CSV download action
     - _Requirements: 14.5, 19.4_
 
-- [ ] 32. M8 — Platform administration
+- [x] 32. M8 — Platform administration
   - [x] 32.1 Implement society onboarding with atomic provisioning
     - Create society + associate exactly one initial Society_Admin atomically; fail provisioning (no partial active society) if initial admin association fails; set active on success
     - _Requirements: 4.1, 13.1, 13.2_
@@ -463,7 +463,7 @@ Tasks depending on qualified legal/tax review (DPDP interpretation, applicable t
     - Suspend blocks sign-in preserving data; reactivate restores sign-in; cross-society admin actions and drill-downs write audit records before access; platform metrics aggregate without cross-tenant leakage
     - _Requirements: 1.14, 13.3, 13.4, 13.5, 13.6, 13.7, BR9_
 
-  - [-] 32.3 Write property test for society provisioning atomicity
+  - [x] 32.3 Write property test for society provisioning atomicity
     - **Property 17: Society provisioning atomicity**
     - **Validates: Requirements 4.1, 13.1, 13.2**
 
@@ -471,98 +471,106 @@ Tasks depending on qualified legal/tax review (DPDP interpretation, applicable t
     - Aggregate metrics expose no tenant rows; drill-down writes audit record before returning data; suspended-society sign-in blocked, data preserved
     - _Requirements: 1.14, 13.5, 13.6, 13.7_
 
-  - [-] 32.5 Build platform-admin screens
+  - [x] 32.5 Build platform-admin screens
     - Society onboarding/suspension/reactivation, aggregate metrics, audited drill-down UI
     - _Requirements: 13.1, 13.3, 13.6, 19.4_
 
-- [ ] 33. M8 Checkpoint
+- [x] 33. M8 Checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 34. M9 — Rate limiting and secure file handling
-  - [-] 34.1 Implement rate limiting on sensitive endpoints
+- [x] 34. M9 — Rate limiting and secure file handling
+  - [x] 34.1 Implement rate limiting on sensitive endpoints
     - Per-client/account request-rate limit returning 429 on excess for auth and other sensitive endpoints
     - _Requirements: 17.4_
 
-  - [ ] 34.2 Implement secure file upload/storage and brokered URLs
+  - [x] 34.2 Implement secure file upload/storage and brokered URLs
     - `files` entity (society_id tenant-owned, content_type, size_bytes, storage_key); store outside web-executable path; content-type allow-list + max-size validation; brokered/signed download URLs with TTL ≤900s after authz + tenant match
     - _Requirements: 1.11, 1.12, 17.6, 17.7_
 
-  - [ ] 34.3 Write property test for file URL expiry and authorization
+  - [x] 34.3 Write property test for file URL expiry and authorization
     - **Property 16: File URL expiry and authorization (TTL ≤900s, tenant-authorized)**
     - **Validates: Requirements 1.11, 1.12**
 
-  - [ ] 34.4 Write tenant-isolation tests for file access
+  - [x] 34.4 Write tenant-isolation tests for file access
     - Cross-tenant file download denied; expired URL denied; out-of-policy upload rejected and not stored
     - _Requirements: 1.11, 1.12, 17.7_
 
-- [ ] 35. M9 — Retention jobs and tenant-scoped background processing
-  - [-] 35.1 Implement category-specific retention policies and jobs
+- [x] 35. M9 — Retention jobs and tenant-scoped background processing
+  - [x] 35.1 Implement category-specific retention policies and jobs
     - `retention_policies` config with approved defaults (audit/security 12mo, visitor 90d, notifications 12mo, temp uploads 30d); scheduled jobs remove/anonymize expired data subject to financial/audit/legal-hold preservation
     - Every job resolves explicit single-society scope and sets TenantContext + GUC; never touches other societies' rows; bulk/async status pending/in-progress/succeeded/failed
     - _Requirements: 1.10, 18.4, 20.3, 20.5, 25.5, BR14_
 
-  - [ ] 35.2 Write property test for category-specific retention
+  - [x] 35.2 Write property test for category-specific retention
     - **Property 18: Category-specific retention (remove/anonymize past retention unless preserved)**
     - **Validates: Requirements 18.4, 25.5**
 
-  - [ ] 35.3 Write tenant-isolation tests for background jobs
+  - [x] 35.3 Write tenant-isolation tests for background jobs
     - Per-society job reads/writes only its own rows; unresolved-context job aborts returning zero rows
     - _Requirements: 1.6, 1.10_
 
-- [ ] 36. M9 — Privacy / DPDP-readiness capabilities (LEGAL-REVIEW-PENDING)
-  - [ ] 36.1 Implement consent and data-principal request capabilities
+- [x] 36. M9 — Privacy / DPDP-readiness capabilities (LEGAL-REVIEW-PENDING)
+  - [x] 36.1 Implement consent and data-principal request capabilities
     - `consent_records` (purpose, lawful ground) with privacy notice + purpose recording; `data_principal_requests` (access/correction/erasure) recorded; erasure anonymizes while preserving financial/audit integrity; reject deletion by unauthorized actor
     - **LEGAL-REVIEW-PENDING: capability only; DPDP interpretation requires qualified Indian counsel sign-off before commercial launch (RD10, OQ10)**
     - _Requirements: 18.5, 18.6, 18.7, 25.1, 25.2, 25.3_
 
-  - [ ] 36.2 Implement grievance, breach, processor, and tenant-termination capabilities
+  - [x] 36.2 Implement grievance, breach, processor, and tenant-termination capabilities
     - `grievances` workflow, `breach_records` response capability, `processor_records`, children's-data handling flag, tenant-termination export + deletion
     - **LEGAL-REVIEW-PENDING: capability only; not a compliance claim (RD10, OQ10)**
     - _Requirements: 25.4, 25.6, 25.7, 25.8, 25.9, 25.10_
 
-  - [ ] 36.3 Write unit tests for privacy capabilities
+  - [x] 36.3 Write unit tests for privacy capabilities
     - Consent recorded before processing; erasure preserves financial/audit records; unauthorized deletion rejected; grievance/breach/processor records persisted
     - _Requirements: 18.6, 18.7, 25.2, 25.3_
 
-- [ ] 37. M9 — Accessibility, performance, observability, backup/deployment hardening
-  - [ ] 37.1 Run accessibility conformance pass
+- [x] 37. M9 — Accessibility, performance, observability, backup/deployment hardening
+  - [x] 37.1 Run accessibility conformance pass
     - axe automated checks across user-facing screens; document manual review notes for WCAG 2.2 AA
     - _Requirements: 19.1_
 
-  - [ ] 37.2 Add performance validation against p95 targets
+  - [x] 37.2 Add performance validation against p95 targets
     - Load tests validating read p95<300ms, write p95<500ms; document workloads/exclusions; graceful degradation under overload
     - _Requirements: 20.1, 20.2, 20.4, 20.6_
 
-  - [ ] 37.3 Implement observability dashboards
+  - [x] 37.3 Implement observability dashboards
     - Dashboards for request/error/latency metrics; correlation-id trace linking
     - _Requirements: 21.2, 21.3_
 
-  - [ ] 37.4 Implement encrypted backup + restore verification and deployment docs
+  - [x] 37.4 Implement encrypted backup + restore verification and deployment docs
     - Encrypted DB backups 35-day rolling + file-store backup; documented restore procedure verified; TLS-terminating reverse proxy config; rollback/release procedure docs (compensating forward migration)
     - _Requirements: 17.8, A3_
 
-- [ ] 38. M9 Checkpoint
+- [x] 38. M9 Checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 39. M10 — Commercial launch readiness
-  - [ ] 39.1 Write end-to-end Playwright journeys across MVP
+- [x] 39. M10 — Commercial launch readiness
+  - [x] 39.1 Write end-to-end Playwright journeys across MVP
     - Sign-in + MFA, raise maintenance request, generate invoices, record payment, book facility, visitor entry/exit
     - _Requirements: 19.1, 20.1_
 
-  - [ ] 39.2 Implement onboarding/data-import workflow
+  - [x] 39.2 Implement onboarding/data-import workflow
     - Guided society onboarding and bulk resident/flat data-import workflow with validation
     - _Requirements: 4.1, 13.1_
 
-  - [ ] 39.3 Author admin and resident documentation
+  - [x] 39.3 Author admin and resident documentation
     - Create admin and resident user documentation in `docs/`
     - _Requirements: A3_
 
-  - [ ] 39.4 Create privacy/legal review checklist, release checklist, and known-limitations register
+  - [x] 39.4 Create privacy/legal review checklist, release checklist, and known-limitations register
     - Privacy/legal review checklist (**LEGAL-REVIEW-PENDING: DPDP + applicable tax calculations require qualified counsel/reviewer sign-off before launch — Req 22.7, 25 note, RD10**); release checklist; known-limitations register in `docs/`
     - _Requirements: 22.7, 25.10_
 
-- [ ] 40. M10 Final checkpoint
+- [x] 40. M10 Final checkpoint
   - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 41. M11 ? Dev seed and functional completion for UI review
+  - [x] 41.1 Create dev-demo seed so the app can be logged into locally
+    - Create backend/src/main/resources/db/devdata (referenced by local-profile Flyway locations): demo society, SOCIETY_ADMIN, resident users, buildings/flats, memberships, charge rule, facility; document credentials in docs/deployment.md
+    - _Requirements: 1, 2, 3_
+  - [x] 41.2 Close functional gaps found during review
+    - Add frontend screens for privacy/data requests, grievances, family members and file upload where backend exists; call markAttached from domain modules that take attachments; map MaxUploadSizeExceededException to a 413 problem response; pass SOCIETIX_FILES_SIGNING_KEY in docker-compose.yml
+    - _Requirements: 18, 25_
 
 ## Notes
 

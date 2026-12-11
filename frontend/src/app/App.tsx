@@ -7,6 +7,7 @@ import { MfaEnrollmentPage } from '@/features/auth/MfaEnrollmentPage';
 import { BuildingsPage } from '@/features/property/BuildingsPage';
 import { BuildingFlatsPage } from '@/features/property/BuildingFlatsPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
+import { OnboardingPage } from '@/features/onboarding/OnboardingPage';
 import { OverviewPage } from '@/features/dashboard/OverviewPage';
 import { ResidentsPage } from '@/features/residents/ResidentsPage';
 import { FlatResidentsPage } from '@/features/residents/FlatResidentsPage';
@@ -28,6 +29,11 @@ import { FacilitiesPage } from '@/features/facilities/FacilitiesPage';
 import { BookingsPage } from '@/features/facilities/BookingsPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
 import { PlatformPage } from '@/features/platform/PlatformPage';
+import { MyHomePage } from '@/features/residents/MyHomePage';
+import { PrivacyPage } from '@/features/privacy/PrivacyPage';
+import { PrivacyRequestsPage } from '@/features/privacy/PrivacyRequestsPage';
+import { GrievancesPage } from '@/features/grievances/GrievancesPage';
+import { CompliancePage } from '@/features/compliance/CompliancePage';
 import { AppShell } from './AppShell';
 
 /**
@@ -61,6 +67,7 @@ export function App(): JSX.Element {
         <Route path="/buildings/:buildingId" element={<BuildingFlatsPage />} />
         <Route path="/residents" element={<ResidentsPage />} />
         <Route path="/flats/:flatId/residents" element={<FlatResidentsPage />} />
+        {session.society && <Route path="/onboarding" element={<OnboardingPage />} />}
         {session.society && <Route path="/notifications" element={<NotificationsPage />} />}
         {session.society && <Route path="/announcements" element={<AnnouncementsPage />} />}
         {session.society && <Route path="/announcements/:announcementId" element={<AnnouncementDetailPage />} />}
@@ -79,6 +86,11 @@ export function App(): JSX.Element {
         {session.society && <Route path="/facilities" element={<FacilitiesPage />} />}
         {session.society && <Route path="/bookings" element={<BookingsPage />} />}
         {session.society && <Route path="/reports" element={<ReportsPage />} />}
+        {session.society && <Route path="/my-household" element={<MyHomePage />} />}
+        {session.society && <Route path="/privacy" element={<PrivacyPage />} />}
+        {session.society && <Route path="/privacy/requests" element={<PrivacyRequestsPage />} />}
+        {session.society && <Route path="/grievances" element={<GrievancesPage />} />}
+        {(session.society || session.platformAdmin) && <Route path="/compliance" element={<CompliancePage />} />}
         {/* Platform administration is reachable at platform scope: platform admins have no society. */}
         {session.platformAdmin && <Route path="/platform" element={<PlatformPage />} />}
         <Route path="*" element={<NotFound />} />

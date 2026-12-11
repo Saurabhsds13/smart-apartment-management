@@ -48,8 +48,8 @@ import com.societix.tenancy.api.TenantJobScope;
  *       still inside is preserved (handled in the visitor purge SPI).</li>
  *   <li><b>notification</b> — notifications older than the cutoff (and their delivery rows) are
  *       removed; they carry no financial/audit/legal-hold integrity.</li>
- *   <li><b>temp_upload</b> — the {@code files} table lands with task 34.2; until a files purge SPI
- *       exists this category's purge is a documented no-op (zero removals).</li>
+ *   <li><b>temp_upload</b> — still-temporary uploads (and their stored bytes) are removed through the
+ *       file module's purge SPI; attached files are preserved.</li>
  * </ul>
  * Financial data (invoices, receipts, allocations, ledger) is never a retention category here and
  * is never touched.

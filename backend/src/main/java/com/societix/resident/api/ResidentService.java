@@ -39,4 +39,12 @@ public interface ResidentService {
 
     /** Paginated directory of active residents, optionally filtered by name/email. */
     PageResponse<ResidentView> directory(String query, int page, int size);
+
+    /**
+     * The signed-in member's own active associations (their flats), so a resident can reach their
+     * household without needing the directory permission. Empty when they live in no flat.
+     */
+    default List<ResidentView> listMine() {
+        throw new UnsupportedOperationException("listMine is not supported by this implementation");
+    }
 }
