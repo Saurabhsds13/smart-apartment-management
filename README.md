@@ -1,77 +1,127 @@
-# Societix — Smart Apartment Management Platform
+# Societix - Smart Apartment Management Platform
 
-Societix is a multi-tenant SaaS platform for managing residential societies (apartment
-complexes) in the Indian market. It covers society/property structure, residents,
-communication, maintenance, billing and manual payments, visitor management, facility
-booking, and tenant-scoped reporting — with multi-tenant isolation and server-side
-authorization built in from the ground up.
+Societix is a multi-tenant SaaS platform for running residential societies (apartment complexes) in India. One deployment serves many societies, and each society's data is isolated from the others.
+
+## Features
+
+| Area | What it does |
+|---|---|
+| Society and property | Buildings, flats, CSV import of flats and residents, setup checklist |
+| Residents | Owners, tenants and family members linked to flats |
+| Communication | Announcements (society-wide or per building), notifications |
+| Maintenance | Requests with assignment, status tracking and file attachments |
+| Billing | Charge rules, invoice runs, collection status |
+| Payments | Manual payment recording, receipts, credits, refunds, append-only ledger |
+| Visitors | Entry and exit log, resident approval or denial |
+| Facilities | Facility setup and bookings with overlap protection |
+| Reports | Financial, maintenance, visitor and booking reports with CSV export |
+| Platform admin | Society onboarding, suspend and reactivate, audited drill-down |
+| Privacy | Consent, data-principal requests, grievances, breach and processor records, tenant termination |
+| Security | Session login with MFA, role-based permissions, rate limiting, audit log |
+
+Payments are recorded by hand. Societix does not collect money online.
 
 ## Architecture
 
-Societix is a **modular monolith**:
+Societix is a modular monolith.
 
-- **Backend** — Spring Boot 3.x on Java 21, organized package-by-module
-  (`com.societix.<module>`). Each module exposes a public `api` package and keeps
-  entities/repositories in an `internal` package; ArchUnit tests enforce the boundaries.
-  Persistence is PostgreSQL with Flyway-managed migrations.
-- **Frontend** — Vite + React + TypeScript (strict), served same-origin with the backend
-  so it uses the server-side session cookie with CSRF protection.
+- **Backend:** Spring Boot 3.4 on Java 21, one package per module (`com.societix.<module>`). Each module exposes an `api` package and keeps entities and repositories in `internal`. ArchUnit tests enforce the boundaries. PostgreSQL with Flyway migrations.
+- **Frontend:** Vite, React and strict TypeScript. It is served same-origin with the backend and uses the session cookie with CSRF protection.
+- **Tenancy:** the society is always resolved on the server from the session. A Hibernate filter and PostgreSQL row-level security both enforce it.
+- **Auth:** server-side sessions (`SOCIETIXSESSION` cookie, `X-XSRF-TOKEN` header), not JWT.
 
-One tenant corresponds to exactly one Society (MVP). Tenant scope is always resolved
-server-side from the authenticated session — the client never supplies a society id to
-scope data.
-
-## Repository Layout
+## Repository layout
 
 ```
 smart-apartment-management/
-├── backend/            # Maven project (Spring Boot 3.x, Java 21) — modular monolith
-├── frontend/           # Vite + React + TypeScript (strict) SPA
-├── infra/              # reverse proxy, deployment, RLS notes
-├── docs/               # ADRs, runbooks, API notes
-├── scripts/            # dev/CI helper scripts
-├── docker-compose.yml  # postgres, app, frontend, mailhog (local dev stack)
-├── .env.example        # documents every environment variable (copy to .env)
-├── .gitignore
-└── README.md           # this file
+  backend/            Spring Boot app (Maven)
+  frontend/           React SPA, Vitest unit tests, Playwright e2e
+  infra/              reverse proxy, observability, database role setup
+  ops/                backup, restore and nginx config
+  docs/               guides, runbooks, limitations register
+  scripts/            helper scripts
+  docker-compose.yml  postgres, app, frontend, mailhog
+  .env.example        every environment variable
+  .kiro/specs/societix-platform/   requirements, design, tasks
 ```
 
-The authoritative spec (requirements, design, implementation plan) lives under
-`.kiro/specs/societix-platform/`.
+## Quick start with demo data
 
-## Prerequisites
+Prerequisites: JDK 21, Node.js LTS, and either Docker or a local PostgreSQL 16.
 
-Install these before working on the project:
+1. Copy `.env.example` to `.env`. Set `SOCIETIX_MFA_ENCRYPTION_KEY` (the app will not start without it). Generate one with `openssl rand -base64 32`.
+2. Start everything: `docker compose up`.
+   Without Docker, start PostgreSQL yourself (roles in `infra/db-init/01-create-app-role.sh`), then:
+   ```
+   cd backend
+   ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+   cd ../frontend
+   npm install
+   npm run dev
+   ```
+3. Open http://localhost:5173 and sign in.
 
-- **JDK 21** — the backend targets Java 21.
-- **Maven** — backend build and dependency management (a Maven wrapper is added with the
-  backend project in a later task).
-- **Docker** (with Docker Compose) — runs PostgreSQL, the app, the frontend, and MailHog
-  locally, and is required for Testcontainers-based integration tests.
-- **Node.js** (LTS) — frontend build and tooling via npm.
+| URL | Service |
+|---|---|
+| http://localhost:5173 | Web app |
+| http://localhost:8080 | Backend API |
+| http://localhost:8025 | MailHog inbox (password-reset emails) |
 
-## Local Development Workflow
+The `local` profile loads demo data and turns MFA enforcement off. Every demo account uses the password `Societix#Demo2024`.
 
-1. **Clone and configure.** Copy `.env.example` to `.env` and fill in local values
-   (database, SMTP, file storage, session/cookie, MFA encryption key). `.env` is
-   git-ignored; it must contain `SOCIETIX_MFA_ENCRYPTION_KEY` (no default) or the app
-   will refuse to start.
-2. **Start the stack.** Run `docker compose up` to bring up PostgreSQL, the backend
-   (`app`), the frontend (Vite dev server), and MailHog. On first start the database
-   provisions the non-superuser runtime role the app connects as (see `infra/README.md`).
-   The app is on http://localhost:8080, the SPA on http://localhost:5173, and the MailHog
-   inbox on http://localhost:8025.
-3. **Backend.** The `app` container runs the Spring Boot app with the `local` profile;
-   Flyway applies database migrations on startup. To run it outside Docker, start it from
-   `backend/` against a running `postgres`.
-4. **Frontend.** The `frontend` container runs the Vite dev server with hot reload and
-   proxies `/api` to the backend same-origin. To run it outside Docker, install deps and
-   `npm run dev` from `frontend/`.
-5. **Test.** Run backend unit, integration (Testcontainers), and property-based tests,
-   and frontend unit (Vitest), end-to-end (Playwright), and accessibility (axe) checks.
+| Email | Role |
+|---|---|
+| platform.admin@societix.demo | Platform admin |
+| society.admin@societix.demo | Society admin |
+| facility.manager@societix.demo | Facility manager |
+| accountant@societix.demo | Accountant |
+| guard@societix.demo | Security guard |
+| owner@societix.demo | Owner of A-101 |
+| owner2@societix.demo | Owner of A-102 |
+| tenant@societix.demo | Tenant of A-102 |
+| maintenance@societix.demo | Maintenance staff |
 
-## Deployment (MVP)
+Details and reset steps are in `docs/dev-demo.md`.
 
-The MVP uses a single primary deployment region appropriate for the Indian market
-(Requirement A3). Multi-region deployment is out of scope. Hosting, backups, recovery
-objectives, and disaster-recovery details are documented under `infra/` and `docs/`.
+## Configuration
+
+Copy `.env.example` for the full list. The ones that matter most:
+
+| Variable | Purpose |
+|---|---|
+| `SOCIETIX_MFA_ENCRYPTION_KEY` | Encrypts MFA secrets. Required, no default. |
+| `SOCIETIX_FILES_SIGNING_KEY` | Signs file download links. Set it in production, otherwise links break on restart. |
+| `SOCIETIX_DB_URL`, `SOCIETIX_DB_USERNAME`, `SOCIETIX_DB_PASSWORD` | Database connection (non-superuser runtime role). |
+| `SOCIETIX_MAIL_*` | SMTP settings. |
+| `SPRING_PROFILES_ACTIVE` | `local` for demo data, `prod` for production. |
+
+## Development commands
+
+| Task | Command |
+|---|---|
+| Backend tests | `cd backend && ./mvnw test` |
+| Backend integration tests (needs Docker) | `cd backend && ./mvnw verify -Ddocker.available=true` |
+| Frontend typecheck | `cd frontend && npm run typecheck` |
+| Frontend build | `cd frontend && npm run build` |
+| Frontend unit tests | `cd frontend && npm test` |
+| End-to-end (needs a running stack) | `cd frontend && E2E_BASE_URL=... npm run test:e2e` |
+
+Do not run `clean` while another build is using `backend/target`.
+
+## Documentation
+
+| Document | Audience |
+|---|---|
+| `docs/admin-guide.md` | Society and platform admins |
+| `docs/resident-guide.md` | Residents |
+| `docs/roles-and-permissions.md` | Who can do what |
+| `docs/deployment.md` | Operators |
+| `docs/backup-restore.md`, `docs/release-rollback.md` | Operators |
+| `docs/known-limitations.md` | Everyone. Read before relying on a feature. |
+| `docs/release-checklist.md`, `docs/legal-review-checklist.md` | Release owners |
+| `infra/observability/README.md` | Dashboards and alerts |
+| `.kiro/specs/societix-platform/` | Requirements, design, task plan |
+
+## Status
+
+All planned tasks are implemented. The Docker-based integration tests, the database migrations on a real PostgreSQL, the backup scripts and the live end-to-end journeys have not been run yet. Privacy and tax features need qualified legal review before launch. See `docs/known-limitations.md`.
